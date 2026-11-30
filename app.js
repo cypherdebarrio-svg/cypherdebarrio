@@ -517,17 +517,17 @@ const FS = {
   pause() {
     if (this.state !== "running") return;
     this.acc = this.elapsed(); this.clockOn = false; this.audio.pause(); this.state = "paused";
-    cancelAnimationFrame(this.raf); this.ui(); this.paint(); this.draw(0);
+    this.stopTimers(); this.ui(); this.paint(); this.draw(0);
   },
   reset() {
-    cancelAnimationFrame(this.raf); this.audio.pause(); try { this.audio.currentTime = 0; } catch (_) {}
+    this.stopTimers(); this.audio.pause(); try { this.audio.currentTime = 0; } catch (_) {}
     this.state = "idle"; this.acc = 0; this.clockOn = false; this.idx = -1;
     $("#stage").classList.remove("done","hot");
     const w = $("#fs-word"); w.textContent = "Pulsa Empezar"; w.classList.add("idle"); $("#fs-wn").textContent = "Tu palabra";
     this.ui(); this.paint(); this.draw(0);
   },
   finish() {
-    cancelAnimationFrame(this.raf); this.acc = this.dur; this.clockOn = false; this.audio.pause(); this.state = "done";
+    this.stopTimers(); this.acc = this.dur; this.clockOn = false; this.audio.pause(); this.state = "done";
     const w = $("#fs-word"); w.textContent = "¡Tiempo!"; w.classList.remove("idle"); this.swap(w);
     $("#fs-wn").textContent = `Rimaste ${this.idx + 1} ${this.idx ? "palabras" : "palabra"}`;
     $("#stage").classList.remove("hot"); $("#stage").classList.add("done");
@@ -535,6 +535,14 @@ const FS = {
   },
   swap(w) { if (reduce) return; w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap"); },
   loop() {
+    // El reloj y las palabras avanzan con un temporizador (sigue aunque el navegador frene la animación);
+    // la animación solo dibuja las barras y el pulso.
+    clearInterval(this.iv); this.iv = setInterval(() => this.step(), 100);
+    const frame = () => { if (this.state !== "running") return; this.step(); this.draw(this.elapsed()); this.raf = requestAnimationFrame(frame); };
+    this.raf = requestAnimationFrame(frame); this.step();
+  },
+  step() {
+    if (this.state !== "running") return;
     const e = this.elapsed();
     if (e >= this.dur) { this.finish(); return; }
     const i = Math.min(Math.floor(e / this.every), this.words.length - 1);
@@ -543,9 +551,9 @@ const FS = {
       $("#fs-wn").textContent = `Palabra ${i + 1} de ${Math.ceil(this.dur / this.every)}`;
     }
     $("#stage").classList.toggle("hot", this.dur - e <= 10);
-    this.paint(); this.draw(e);
-    this.raf = requestAnimationFrame(() => this.loop());
+    this.paint();
   },
+  stopTimers() { cancelAnimationFrame(this.raf); clearInterval(this.iv); },
   paint() {
     const e = this.state === "idle" ? 0 : Math.min(this.elapsed(), this.dur), left = Math.max(0, Math.ceil(this.dur - e - 1e-6));
     $("#fs-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
