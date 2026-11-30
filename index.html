@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cypher de Barrio</title>
+<meta name="description" content="Cyphers, noticias y fotos de la escena del rap. Envía tu cypher gratis y practica freestyle.">
+<meta property="og:title" content="Cypher de Barrio">
+<meta property="og:description" content="Cyphers, noticias y fotos de la escena del rap.">
+<meta property="og:image" content="assets/thumbs/raysben.jpg">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#inicio" aria-label="Cypher de Barrio, inicio"><img src="assets/logo.png" alt="Cypher de Barrio"></a>
+  <nav aria-label="Principal">
+   <ul class="menu">
+    <li><a href="#inicio" data-nav="inicio">Inicio</a></li>
+    <li><a href="#cyphers" data-nav="cyphers">Cyphers</a></li>
+    <li><a href="#escena" data-nav="escena">La escena</a></li>
+    <li><a href="#freestyle" data-nav="freestyle"><span class="fs-long">Practica freestyle</span><span class="fs-short">Freestyle</span></a></li>
+    <li class="cta"><a href="#enviar" data-nav="enviar">Envía tu cypher</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+
+<main style="min-height:calc(100svh - 230px)">
+<!-- INICIO -->
+<section data-view="inicio">
+ <div class="band dark">
+  <div class="wrap intro">
+   <div class="t">
+    <h1>Cypher de Barrio</h1>
+    <p>Cyphers, noticias y fotos de la escena del rap.</p>
+   </div>
+   <div class="f" id="featured"><div class="feat"><div class="ph"></div></div></div>
+   <div class="a actions">
+    <a class="btn primary" href="#enviar">Envía tu cypher</a>
+    <a class="btn" href="#cyphers">Ver cyphers</a>
+   </div>
+  </div>
+ </div>
+
+ <div class="band" id="home-cyphers-band">
+  <div class="wrap">
+   <div class="sec-head"><h2>Últimos cyphers</h2><a class="link" href="#cyphers">Todos los cyphers</a></div>
+   <div class="grid" id="home-cyphers"></div>
+   <p class="muted" id="home-cyphers-msg" hidden></p>
+  </div>
+ </div>
+
+ <div class="band soft" id="home-posts-band" hidden>
+  <div class="wrap">
+   <div class="sec-head"><h2>Publicaciones recientes</h2><a class="link" href="#escena">Ir a La escena</a></div>
+   <div class="posts" id="home-posts"></div>
+  </div>
+ </div>
+
+ <div class="band">
+  <div class="wrap about">
+   <div>
+    <h2>Qué es Cypher de Barrio</h2>
+    <p style="margin-top:16px">Grabamos cyphers y sesiones de freestyle con artistas que vienen subiendo. También hacemos entrevistas, reacciones y cubrimos batallas y eventos de hip hop.</p>
+    <p>Si rapeas y tienes un video bueno, mándalo. Lo vemos todo. Los que seleccionamos salen con el logo de CDB y tu crédito.</p>
+    <div class="socials">
+     <a class="btn small" href="https://www.youtube.com/@cypherdebarrio">YouTube</a>
+     <a class="btn small" href="https://www.instagram.com/cypherdebarrio/">Instagram</a>
+     <a class="btn small" href="https://www.facebook.com/Cypherdebarrio/">Facebook</a>
+    </div>
+   </div>
+   <ul class="facts">
+    <li><b>124 mil</b>suscriptores en YouTube</li>
+    <li><b>1.100</b>videos publicados en el canal</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="band dark">
+  <div class="wrap cta-band">
+   <div>
+    <h2>¿Grabaste un cypher?</h2>
+    <p>El envío es gratis y no necesitas cuenta. Lo revisamos y, si queda seleccionado, lo publicamos con tu crédito.</p>
+   </div>
+   <div class="actions">
+    <a class="btn primary" href="#enviar">Envía tu cypher</a>
+    <a class="btn" href="#freestyle">Practica freestyle</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- CYPHERS -->
+<section data-view="cyphers" hidden>
+ <div class="wrap page-head">
+  <h1>Cyphers</h1>
+  <p>Sesiones grabadas con artistas de la escena. Toca uno para verlo completo.</p>
+  <div class="tools"><input class="search" id="cy-q" type="search" placeholder="Busca por artista o ciudad" aria-label="Buscar cyphers"></div>
+ </div>
+ <div class="wrap" style="padding-bottom:64px">
+  <div class="grid" id="all-cyphers"></div>
+  <p class="muted" id="cy-msg" hidden></p>
+ </div>
+</section>
+
+<!-- ESCENA -->
+<section data-view="escena" hidden>
+ <div class="wrap page-head">
+  <h1>La escena</h1>
+  <p>Noticias, lanzamientos, fechas y fotos del rap.</p>
+  <div class="tabs" id="sc-tabs" role="group" aria-label="Secciones"></div>
+ </div>
+ <div class="wrap" style="padding-bottom:40px">
+  <div class="posts" id="sc-list"></div>
+  <div class="empty" id="sc-empty" hidden>
+   <p><b>Todavía no hay publicaciones aquí.</b></p>
+   <p>Mientras tanto, mira los últimos videos en <a class="link" href="https://www.youtube.com/@cypherdebarrio">YouTube</a> o en <a class="link" href="https://www.instagram.com/cypherdebarrio/">Instagram</a>.</p>
+  </div>
+  <p style="margin-top:36px" class="muted">¿Pasó algo en tu ciudad? <a class="link" href="#comparte">Comparte una noticia o un evento</a></p>
+ </div>
+</section>
+
+<!-- DETALLE -->
+<section data-view="post" hidden>
+ <div class="wrap" style="padding-block:28px 64px">
+  <a class="link back" href="#escena">← Volver a La escena</a>
+  <article class="article" id="post"></article>
+ </div>
+</section>
+
+<!-- PRACTICA FREESTYLE -->
+<section data-view="freestyle" hidden class="fs" id="fs">
+ <div class="wrap">
+  <div class="stage" id="stage">
+   <div class="stage-top"><h1>Practica freestyle</h1><span class="beat-now" id="fs-beatnow">Sin beat</span></div>
+   <div class="word-box" aria-live="polite"><span class="word idle" id="fs-word">Pulsa Empezar</span><i class="word-bar" id="fs-wbar"></i></div>
+   <div class="clock"><span class="time" id="fs-time">1:00</span><span class="time-l" id="fs-state">Listo para arrancar</span></div>
+   <div class="progress" aria-hidden="true"><i id="fs-prog"></i></div>
+   <p class="fs-msg" id="fs-err" role="alert" hidden></p>
+   <div class="ctrls">
+    <button class="btn go" type="button" id="fs-go">Empezar</button>
+    <button class="btn" type="button" id="fs-reset">Reiniciar</button>
+   </div>
+  </div>
+  <div class="setup">
+   <h2>Ajustes</h2>
+   <div class="field"><span>Duración</span>
+    <div class="seg" role="group" aria-label="Duración" id="fs-dur">
+     <button type="button" data-v="30" aria-pressed="false">30 s</button><button type="button" data-v="60" aria-pressed="true">60 s</button><button type="button" data-v="120" aria-pressed="false">120 s</button>
+    </div>
+   </div>
+   <div class="field"><span>Cambiar palabra cada</span>
+    <div class="seg" role="group" aria-label="Cambio de palabra" id="fs-int">
+     <button type="button" data-v="5" aria-pressed="false">5 s</button><button type="button" data-v="10" aria-pressed="true">10 s</button>
+    </div>
+   </div>
+   <label class="field">Instrumental<select id="fs-beat"><option value="">Sin beat, solo palabras</option></select></label>
+   <div class="field"><span id="fs-vol-l">Volumen</span>
+    <div class="vol"><input type="range" id="fs-vol" min="0" max="100" value="80" aria-labelledby="fs-vol-l"><output id="fs-vol-o" for="fs-vol">80%</output></div>
+   </div>
+   <p class="note" id="fs-beatnote">Todavía no hay instrumentales cargados. Puedes practicar con palabras y cronómetro.</p>
+   <p class="note">Las palabras no se repiten dentro de la misma ronda.</p>
+  </div>
+ </div>
+ <audio id="fs-audio" preload="auto" loop crossorigin="anonymous" hidden></audio>
+</section>
+
+<!-- ENVIAR -->
+<section data-view="enviar" hidden>
+ <div class="wrap page-head"><h1>Envía tu cypher</h1></div>
+ <div class="wrap form-layout" style="padding-bottom:64px">
+  <div>
+   <p style="font-size:19px;margin-top:12px">Mándanos el video original en buena calidad. Si lo seleccionamos, le ponemos el logo de Cypher de Barrio y lo publicamos con tu crédito. El envío es gratis.</p>
+   <h3 style="margin-top:22px">Antes de enviar</h3>
+   <ul class="check">
+    <li>MP4 en 1080p o más.</li>
+    <li>Que la voz se entienda bien, sin el beat tapándola.</li>
+    <li>Vertical u horizontal, los dos sirven.</li>
+    <li>No lo mandes por WhatsApp: baja la calidad. Súbelo a Google Drive, WeTransfer o Dropbox y pega el enlace.</li>
+    <li>Si el beat no es tuyo, pon quién lo produjo.</li>
+   </ul>
+   <p class="muted">No necesitas cuenta. Enviar tu video nos permite revisarlo. Publicarlo depende de la selección: no todo lo que llega sale en las redes.</p>
+  </div>
+  <form class="f" id="sub-form" novalidate>
+   <label><span>Nombre artístico <span class="req">*</span></span><input id="s-name" autocomplete="nickname" maxlength="120" required></label>
+   <label><span>Ciudad <span class="req">*</span></span><input id="s-city" autocomplete="address-level2" maxlength="120" required></label>
+   <label><span>Usuario en redes <span class="req">*</span></span><input id="s-social" placeholder="@tuusuario" maxlength="120" autocapitalize="off" required></label>
+   <label><span>Correo <span class="req">*</span></span><input id="s-email" type="email" autocomplete="email" inputmode="email" maxlength="200" required></label>
+   <label class="full"><span>Enlace de descarga del video original <span class="req">*</span></span>
+    <span class="hint">Google Drive, WeTransfer o Dropbox. Revisa que el enlace se pueda abrir sin pedir permiso.</span>
+    <input id="s-link" type="url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="1000" autocapitalize="off" required></label>
+   <div class="full fl"><span>Formato del video</span>
+    <div class="opts" role="radiogroup" aria-label="Formato del video">
+     <label><input type="radio" name="format" value="Vertical" checked> Vertical</label>
+     <label><input type="radio" name="format" value="Horizontal"> Horizontal</label>
+    </div>
+   </div>
+   <label class="full">Créditos del beat <span class="hint">Productor y nombre del beat, si no es tuyo.</span><input id="s-beat" placeholder="Prod. …" maxlength="300"></label>
+   <label class="full">Algo más que debamos saber <span class="hint">Opcional.</span><textarea id="s-notes" maxlength="3000"></textarea></label>
+   <label class="full agree"><input type="checkbox" id="s-perm" required><span>Tengo permiso para compartir este material: la letra, el beat y la imagen de quienes salen en el video. <span class="req">*</span></span></label>
+   <label class="full agree"><input type="checkbox" id="s-auth" required><span>Autorizo a Cypher de Barrio a publicarlo con su logo y con mi crédito en Instagram, Facebook o YouTube si lo seleccionan. <span class="req">*</span></span></label>
+   <label class="full agree"><input type="checkbox" id="s-priv" required><span>Acepto la <a class="link" href="#privacidad" target="_blank">política de tratamiento de datos</a>: usan mi nombre, correo y redes solo para revisar mi envío y darme crédito. <span class="req">*</span></span></label>
+   <p class="msg err" id="s-err" role="alert" hidden></p>
+   <button class="btn primary full" type="submit" id="s-btn">Enviar mi cypher</button>
+   <p class="msg ok" id="s-ok" role="status" hidden></p>
+  </form>
+ </div>
+</section>
+
+<!-- COMPARTE -->
+<section data-view="comparte" hidden>
+ <div class="wrap page-head"><h1>Comparte una noticia o un evento</h1>
+  <p>Cuéntanos qué pasó o qué viene: un lanzamiento, una batalla, un toque. Lo revisamos antes de publicar nada.</p></div>
+ <div class="wrap" style="padding-bottom:64px;max-width:860px;margin-left:0">
+  <form class="f" id="tip-form" novalidate>
+   <label><span>Tu nombre <span class="req">*</span></span><input id="t-name" autocomplete="name" maxlength="120" required></label>
+   <label><span>Correo <span class="req">*</span></span><input id="t-email" type="email" inputmode="email" autocomplete="email" maxlength="200" required></label>
+   <div class="full fl"><span>Qué es</span>
+    <div class="opts" role="radiogroup" aria-label="Tipo">
+     <label><input type="radio" name="tkind" value="Noticia" checked> Noticia</label>
+     <label><input type="radio" name="tkind" value="Lanzamiento"> Lanzamiento</label>
+     <label><input type="radio" name="tkind" value="Evento"> Evento</label>
+     <label><input type="radio" name="tkind" value="Fotos"> Fotos</label>
+    </div>
+   </div>
+   <label>Ciudad<input id="t-city" maxlength="120"></label>
+   <label>Fecha<input id="t-date" type="date"></label>
+   <label class="full"><span>Qué pasó <span class="req">*</span></span><textarea id="t-text" maxlength="5000" required></textarea></label>
+   <label class="full">Enlace <span class="hint">Fuente, flyer, álbum de fotos o la publicación original.</span><input id="t-link" type="url" inputmode="url" placeholder="https://" maxlength="1000"></label>
+   <label class="full agree"><input type="checkbox" id="t-priv" required><span>Acepto la <a class="link" href="#privacidad" target="_blank">política de tratamiento de datos</a>. <span class="req">*</span></span></label>
+   <p class="msg err" id="t-err" role="alert" hidden></p>
+   <button class="btn primary full" type="submit" id="t-btn">Enviar</button>
+   <p class="msg ok" id="t-ok" role="status" hidden></p>
+  </form>
+ </div>
+</section>
+
+<!-- PRIVACIDAD -->
+<section data-view="privacidad" hidden>
+ <div class="wrap" style="padding-block:28px 64px">
+  <article class="article">
+   <h1 style="font-size:clamp(36px,5vw,52px)">Política de tratamiento de datos</h1>
+   <div class="body" style="margin-top:20px">
+    <p><b>Responsable.</b> Cypher de Barrio, contacto: cypherdebarrio@gmail.com.</p>
+    <p><b>Qué datos pedimos.</b> En los formularios de envío: nombre artístico o nombre, ciudad, usuario en redes, correo, el enlace al video o a la información que compartes y los créditos que escribas.</p>
+    <p><b>Para qué los usamos.</b> Para revisar tu envío, escribirte si lo seleccionamos y darte crédito cuando publiquemos el video o la noticia en esta web, Instagram, Facebook o YouTube. No vendemos tus datos ni los usamos para publicidad de terceros.</p>
+    <p><b>Dónde se guardan.</b> En una base de datos protegida a la que solo accede el equipo de Cypher de Barrio. El proveedor de la base de datos (Supabase) tiene servidores en Estados Unidos.</p>
+    <p><b>Tus derechos.</b> Puedes pedir en cualquier momento conocer, corregir o borrar tus datos, o retirar tu autorización, escribiendo a cypherdebarrio@gmail.com. Respondemos dentro de los plazos de la Ley 1581 de 2012 y sus decretos.</p>
+    <p><b>Cuánto tiempo.</b> Guardamos los envíos mientras sean útiles para revisarlos o para el crédito de lo publicado. Si un envío no queda seleccionado, puedes pedir que lo borremos.</p>
+    <p class="muted">Última actualización: 30 de noviembre de 2026.</p>
+   </div>
+  </article>
+ </div>
+</section>
+
+<!-- PANEL -->
+<section data-view="panel" hidden>
+ <div class="wrap page-head panel-bar"><h1>Panel</h1><span id="who" class="muted"></span></div>
+ <div class="wrap" style="padding-bottom:64px">
+  <div class="login" id="login" hidden>
+   <h2 style="font-size:28px">Entrar al panel</h2>
+   <p style="margin:0">Escribe tu correo del equipo. Te mandamos un enlace para entrar, sin contraseña.</p>
+   <label class="fl">Correo<input id="l-email" type="email" inputmode="email" autocomplete="email"></label>
+   <button class="btn primary" type="button" id="l-send">Mandarme el acceso</button>
+   <p class="msg ok" id="l-ok" hidden></p>
+   <p class="msg err" id="l-err" hidden></p>
+  </div>
+  <div class="empty" id="noaccess" hidden><p><b>Este correo no tiene acceso al panel.</b></p><p><button class="link" type="button" data-logout>Salir</button></p></div>
+
+  <div id="panel-body" hidden>
+   <div class="panel-tabs" role="group" aria-label="Panel">
+    <button type="button" data-pt="envios" aria-pressed="true">Envíos <span id="pt-new"></span></button>
+    <button type="button" data-pt="pubs" aria-pressed="false">Publicaciones</button>
+    <button type="button" data-pt="editor" aria-pressed="false">Nueva publicación</button>
+    <button type="button" data-pt="beats" aria-pressed="false">Instrumentales</button>
+   </div>
+   <p class="msg err" id="p-err" role="alert" hidden></p>
+
+   <div data-pp="envios">
+    <div class="tabs" id="sub-filter" role="group" aria-label="Estado"></div>
+    <div class="rows" id="sub-rows"></div>
+   </div>
+
+   <div data-pp="pubs" hidden>
+    <div class="tabs" id="pub-filter" role="group" aria-label="Tipo"></div>
+    <div class="rows" id="pub-rows"></div>
+   </div>
+
+   <div data-pp="editor" hidden>
+    <p class="muted" id="e-from" hidden></p>
+    <form class="f" id="ed" novalidate>
+     <label>Tipo<select id="e-type">
+      <option value="cypher">Cypher</option><option value="noticia">Noticia</option><option value="galeria">Fotogalería</option><option value="lanzamiento">Lanzamiento</option><option value="agenda">Agenda</option>
+     </select></label>
+     <label>Fecha<input id="e-date" type="date"></label>
+     <label class="full" data-t="cypher lanzamiento">Artista<input id="e-artist" maxlength="120"></label>
+     <label class="full"><span id="e-title-l">Título</span><input id="e-title" maxlength="200"></label>
+     <label data-t="cypher lanzamiento agenda galeria">Ciudad<input id="e-city" maxlength="120"></label>
+     <label data-t="agenda">Hora<input id="e-time" placeholder="8:00 p. m." maxlength="40"></label>
+     <label data-t="agenda" class="full">Lugar<input id="e-place" maxlength="200"></label>
+     <label class="full" data-t="cypher lanzamiento agenda"><span id="e-url-l">Enlace</span><input id="e-url" type="url" placeholder="https://" maxlength="500"></label>
+     <label data-t="noticia">Firma<input id="e-author" placeholder="Quién escribe la nota" maxlength="120"></label>
+     <label data-t="noticia lanzamiento">Fuente<input id="e-source" placeholder="Medio o cuenta de origen" maxlength="200"></label>
+     <label data-t="noticia lanzamiento" class="full">Enlace de la fuente<input id="e-sourceurl" type="url" placeholder="https://" maxlength="500"></label>
+     <label data-t="galeria">Fotos de<input id="e-photog" placeholder="Nombre de quien tomó las fotos" maxlength="120"></label>
+     <label class="full" data-t="noticia lanzamiento agenda galeria">Texto<textarea id="e-body" placeholder="Deja una línea en blanco entre párrafos."></textarea></label>
+     <div class="full fl"><span id="e-img-l">Miniatura</span>
+      <div class="thumbs" id="e-thumbs"></div>
+      <input id="e-file" type="file" accept="image/jpeg,image/png,image/webp">
+      <span class="hint" id="e-up"></span>
+     </div>
+     <label class="full agree" data-t="cypher"><input type="checkbox" id="e-feat"><span>Destacar en la portada</span></label>
+     <p class="msg err" id="e-err" role="alert" hidden></p>
+     <div class="full actions">
+      <button class="btn primary" type="button" id="e-pub">Publicar</button>
+      <button class="btn" type="button" id="e-draft">Guardar borrador</button>
+      <button class="btn" type="button" id="e-cancel">Cancelar</button>
+     </div>
+     <p class="msg ok" id="e-ok" role="status" hidden></p>
+    </form>
+   </div>
+
+   <div data-pp="beats" hidden>
+    <form class="f" id="bt" novalidate>
+     <label>Nombre de la pista<input id="b-name" maxlength="120"></label>
+     <label>Productor<input id="b-prod" maxlength="120"></label>
+     <label>BPM <span class="hint">Opcional.</span><input id="b-bpm" type="number" inputmode="numeric" min="40" max="220"></label>
+     <label>Archivo de audio <span class="hint">MP3 o M4A, hasta 25 MB.</span><input id="b-file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg"></label>
+     <label class="full agree"><input type="checkbox" id="b-ok"><span>Tengo permiso del productor para que esta pista suene en la web.</span></label>
+     <p class="msg err" id="b-err" role="alert" hidden></p>
+     <button class="btn primary full" type="submit" id="b-btn">Subir instrumental</button>
+     <p class="msg ok" id="b-okmsg" role="status" hidden></p>
+    </form>
+    <div class="rows" id="beat-rows" style="margin-top:22px"></div>
+   </div>
+   <p style="margin-top:28px"><button class="link" type="button" data-logout>Salir del panel</button></p>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <img src="assets/logo.png" alt="Cypher de Barrio">
+  <p>Cyphers, noticias y fotos de la escena del rap. Los videos se publican con crédito a cada artista.<br><a class="link" style="color:#8fa8ff" href="#comparte">Comparte una noticia o un evento</a></p>
+  <ul>
+   <li><a href="https://www.youtube.com/@cypherdebarrio">YouTube</a></li>
+   <li><a href="https://www.instagram.com/cypherdebarrio/">Instagram</a></li>
+   <li><a href="https://www.facebook.com/Cypherdebarrio/">Facebook</a></li>
+   <li><a href="#privacidad">Datos personales</a></li>
+   <li><a href="#panel">Equipo</a></li>
+  </ul>
+ </div>
+</footer>
+
+<div class="sticky-cta" id="sticky"><a class="btn primary" href="#enviar">Envía tu cypher</a></div>
+
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
