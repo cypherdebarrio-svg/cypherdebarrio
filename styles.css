@@ -269,3 +269,8 @@ audio{width:100%;max-width:320px}
 }
 @media(min-width:701px){.menu .fs-short{display:none}}
 @media(max-width:700px){.row .f{grid-template-columns:minmax(0,1fr)!important}}
+
+.brand-tile{display:grid;place-content:center;justify-items:center;gap:10px;background:linear-gradient(135deg,#000 0%,#0d1a66 100%)!important}
+.card .brand-tile img{width:38%;height:auto;object-fit:contain}
+.card:hover .brand-tile img{transform:none}
+.brand-tile span{color:#fff;font-weight:800;font-size:14px;background:var(--blue);padding:3px 12px;border-radius:999px}

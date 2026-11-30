@@ -91,10 +91,11 @@ function cypherCard(it) {
   const inner = `${thumb(it, name)}<h3>${esc(name)}</h3>${it.title && it.artist ? `<div class="sub">${esc(it.title)}</div>` : ""}<div class="meta">${it.city ? `<span>${esc(it.city)}</span>` : ""}${it.date ? `<span>${esc(fdate(it.date))}</span>` : ""}</div>`;
   return href ? `<a class="card" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="card">${inner}</div>`;
 }
-function postTitle(it) { return it.type === "lanzamiento" && it.artist ? `${it.artist}: ${it.title || ""}` : it.title || ""; }
+function postTitle(it) { const t = it.title || ""; return it.type === "lanzamiento" && it.artist && !t.toLowerCase().includes(it.artist.toLowerCase()) ? `${it.artist}: ${t}` : t; }
 function postCard(it) {
   let ph;
   if (it.type === "agenda" && !it.image) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(it.date || ""); ph = `<div class="date-tile"><b>${m ? +m[3] : "?"}</b><span>${m ? MESES[+m[2]-1] + " " + m[1] : ""}${it.city ? ", " + esc(it.city) : ""}</span></div>`; }
+  else if (!img(it.image || (it.photos || [])[0])) ph = `<div class="ph brand-tile"><img src="assets/logo.png" alt=""><span>${esc(TYPE1[it.type] || "")}</span></div>`;
   else ph = thumb(it, it.title || TYPE1[it.type]);
   const meta = [];
   if (it.date) meta.push(fdate(it.date));
