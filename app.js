@@ -159,7 +159,11 @@ function renderPost(id) {
   const hero = it.type !== "galeria" ? img(it.image) : "";
   const body = String(it.body || "").split(/\n\s*\n/).filter(s => s.trim()).map(p => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
   const link = safeUrl(it.url);
-  const photos = it.type === "galeria" ? `<div class="photos">${(it.photos || []).map(img).filter(Boolean).map((s, i) => `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="Foto ${i+1}" loading="lazy"></a>`).join("")}</div>` : "";
+  const media = (it.photos || []).map(img).filter(Boolean);
+  const isVid = u => /\.(mp4|webm|mov)(\?|$)/i.test(u);
+  const photos = media.length ? `${it.type !== "galeria" ? `<h2 style="font-size:28px;margin-top:28px">Fotos y video</h2>` : ""}<div class="photos${it.type !== "galeria" ? " media" : ""}">${media.map((s, i) => isVid(s)
+    ? `<video controls playsinline preload="metadata" src="${esc(s)}"${/^assets\//.test(s) ? ` poster="${esc(s.replace(/\.(mp4|webm|mov)$/i, ".jpg"))}"` : ""}></video>`
+    : `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="Imagen ${i + 1} de ${esc(postTitle(it))}" loading="lazy"></a>`).join("")}</div>` : "";
   A.innerHTML = `<span class="type">${esc(TYPE1[it.type] || "")}${it.status !== "published" ? " (borrador)" : ""}</span><h1 style="font-size:clamp(36px,5vw,56px);margin-top:6px">${esc(postTitle(it))}</h1><div class="meta">${meta.join("")}</div>${hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""}<div class="body">${body}</div>${link ? `<p><a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">${it.type === "agenda" ? "Más información" : it.type === "lanzamiento" ? "Escuchar" : "Ver publicación"}</a></p>` : ""}${photos}`;
 }
 function renderPublic() { renderHome(); renderCyphers(); renderEscena(); if (location.hash.startsWith("#post-")) renderPost(location.hash.slice(6)); }
@@ -366,7 +370,7 @@ async function saveItem(status) {
   const err = $("#e-err"), ok = $("#e-ok"); err.hidden = ok.hidden = true;
   const t = $("#e-type").value, d = {type:t, status, updated_at:new Date().toISOString()};
   Object.entries(EF).forEach(([k, el]) => { const f = $("#" + el), w = f.closest("[data-t]"); d[k] = !w || !w.hidden ? f.value.trim() || null : null; });
-  if (t === "galeria") { d.photos = [...S.edImgs]; d.image = null; } else { d.image = S.edImgs[0] || null; d.photos = []; }
+  if (t === "galeria") { d.photos = [...S.edImgs]; d.image = null; } else { d.image = S.edImgs[0] || null; d.photos = ((S.editing && S.allItems.find(x => x.id === S.editing)) || {}).photos || []; }
   d.featured = t === "cypher" && $("#e-feat").checked;
   for (const k of ["url","source_url"]) if (d[k] && !/^https:\/\//i.test(d[k])) { err.textContent = "Los enlaces deben empezar por https://"; err.hidden = false; return; }
   if (status === "published") {
