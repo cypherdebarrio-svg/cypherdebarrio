@@ -136,37 +136,55 @@
 
 <!-- PRACTICA FREESTYLE -->
 <section data-view="freestyle" hidden class="fs" id="fs">
- <div class="wrap">
-  <div class="stage" id="stage">
-   <div class="stage-top"><h1>Practica freestyle</h1><span class="beat-now" id="fs-beatnow">Sin beat</span></div>
-   <div class="word-box" aria-live="polite"><span class="word idle" id="fs-word">Pulsa Empezar</span><i class="word-bar" id="fs-wbar"></i></div>
-   <div class="clock"><span class="time" id="fs-time">1:00</span><span class="time-l" id="fs-state">Listo para arrancar</span></div>
-   <div class="progress" aria-hidden="true"><i id="fs-prog"></i></div>
+ <div class="arena" id="stage">
+  <div class="arena-bg" aria-hidden="true"><img id="fs-bg" src="assets/thumbs/raysben.jpg" alt=""></div>
+  <canvas class="viz" id="fs-viz" aria-hidden="true"></canvas>
+  <div class="arena-in">
+   <div class="arena-top">
+    <h1>Practica freestyle</h1>
+    <span class="beat-now"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15.5V4l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="15" cy="13.5" r="2.5" fill="currentColor"/></svg><span id="fs-beatnow">Sin beat</span></span>
+   </div>
+   <div class="arena-main">
+    <div class="ring-wrap">
+     <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+      <g id="fs-ticks"></g>
+      <circle class="ring-track" cx="120" cy="120" r="100"/>
+      <circle class="ring-bar" id="fs-ring" cx="120" cy="120" r="100"/>
+     </svg>
+     <div class="ring-c"><span class="time" id="fs-time">1:00</span><span class="time-l" id="fs-state">Listo</span></div>
+    </div>
+    <div class="word-card" id="fs-card" aria-live="polite">
+     <span class="word-n" id="fs-wn">Tu palabra</span>
+     <span class="word idle" id="fs-word">Pulsa Empezar</span>
+     <span class="word-next"><i id="fs-wbar"></i></span>
+    </div>
+   </div>
    <p class="fs-msg" id="fs-err" role="alert" hidden></p>
    <div class="ctrls">
-    <button class="btn go" type="button" id="fs-go">Empezar</button>
-    <button class="btn" type="button" id="fs-reset">Reiniciar</button>
+    <button class="cbtn" type="button" id="fs-reset" aria-label="Reiniciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reiniciar</span></button>
+    <button class="gobtn" type="button" id="fs-go"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><span id="fs-go-l">Empezar</span></button>
+    <button class="cbtn" type="button" id="fs-mute" aria-pressed="false" aria-label="Silenciar beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="i-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="fs-mute-l">Sonido</span></button>
    </div>
   </div>
-  <div class="setup">
-   <h2>Ajustes</h2>
-   <div class="field"><span>Duración</span>
-    <div class="seg" role="group" aria-label="Duración" id="fs-dur">
-     <button type="button" data-v="30" aria-pressed="false">30 s</button><button type="button" data-v="60" aria-pressed="true">60 s</button><button type="button" data-v="120" aria-pressed="false">120 s</button>
-    </div>
+ </div>
+
+ <div class="wrap setup">
+  <div class="field"><span>Duración de la ronda</span>
+   <div class="seg" role="group" aria-label="Duración" id="fs-dur">
+    <button type="button" data-v="30" aria-pressed="false">30 s</button><button type="button" data-v="60" aria-pressed="true">60 s</button><button type="button" data-v="120" aria-pressed="false">120 s</button>
    </div>
-   <div class="field"><span>Cambiar palabra cada</span>
-    <div class="seg" role="group" aria-label="Cambio de palabra" id="fs-int">
-     <button type="button" data-v="5" aria-pressed="false">5 s</button><button type="button" data-v="10" aria-pressed="true">10 s</button>
-    </div>
-   </div>
-   <label class="field">Instrumental<select id="fs-beat"><option value="">Sin beat, solo palabras</option></select></label>
-   <div class="field"><span id="fs-vol-l">Volumen</span>
-    <div class="vol"><input type="range" id="fs-vol" min="0" max="100" value="80" aria-labelledby="fs-vol-l"><output id="fs-vol-o" for="fs-vol">80%</output></div>
-   </div>
-   <p class="note" id="fs-beatnote">Todavía no hay instrumentales cargados. Puedes practicar con palabras y cronómetro.</p>
-   <p class="note">Las palabras no se repiten dentro de la misma ronda.</p>
   </div>
+  <div class="field"><span>Nueva palabra cada</span>
+   <div class="seg" role="group" aria-label="Cambio de palabra" id="fs-int">
+    <button type="button" data-v="5" aria-pressed="false">5 s</button><button type="button" data-v="10" aria-pressed="true">10 s</button>
+   </div>
+  </div>
+  <label class="field">Instrumental<select id="fs-beat"><option value="">Sin beat, solo palabras</option></select></label>
+  <div class="field"><span id="fs-vol-l">Volumen</span>
+   <div class="vol"><input type="range" id="fs-vol" min="0" max="100" value="80" aria-labelledby="fs-vol-l"><output id="fs-vol-o" for="fs-vol">80%</output></div>
+  </div>
+  <p class="note" id="fs-beatnote">Todavía no hay instrumentales cargados. Puedes practicar con palabras y cronómetro.</p>
+  <p class="note">Las palabras no se repiten dentro de la misma ronda. Atajo en computador: barra espaciadora para empezar o pausar.</p>
  </div>
  <audio id="fs-audio" preload="auto" loop crossorigin="anonymous" hidden></audio>
 </section>
@@ -328,13 +346,13 @@
 
    <div data-pp="beats" hidden>
     <form class="f" id="bt" novalidate>
-     <label>Nombre de la pista<input id="b-name" maxlength="120"></label>
-     <label>Productor<input id="b-prod" maxlength="120"></label>
+     <p class="full muted" style="margin:0">Puedes elegir varios archivos a la vez. El nombre de cada pista sale del nombre del archivo y después lo puedes cambiar.</p>
+     <label>Productor <span class="hint">Se aplica a todas las pistas que subas ahora.</span><input id="b-prod" maxlength="120"></label>
      <label>BPM <span class="hint">Opcional.</span><input id="b-bpm" type="number" inputmode="numeric" min="40" max="220"></label>
-     <label>Archivo de audio <span class="hint">MP3 o M4A, hasta 25 MB.</span><input id="b-file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg"></label>
-     <label class="full agree"><input type="checkbox" id="b-ok"><span>Tengo permiso del productor para que esta pista suene en la web.</span></label>
+     <label class="full">Archivos de audio <span class="hint">MP3, M4A o WAV, hasta 25 MB cada uno.</span><input id="b-file" type="file" multiple accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg,.mp3,.m4a,.wav,.ogg"></label>
+     <label class="full agree"><input type="checkbox" id="b-ok"><span>Tengo permiso del productor para que estas pistas suenen en la web.</span></label>
      <p class="msg err" id="b-err" role="alert" hidden></p>
-     <button class="btn primary full" type="submit" id="b-btn">Subir instrumental</button>
+     <button class="btn primary full" type="submit" id="b-btn">Subir instrumentales</button>
      <p class="msg ok" id="b-okmsg" role="status" hidden></p>
     </form>
     <div class="rows" id="beat-rows" style="margin-top:22px"></div>

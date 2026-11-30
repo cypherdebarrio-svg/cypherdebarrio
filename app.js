@@ -72,7 +72,7 @@ function route() {
   $("#sticky").hidden = noSticky; document.body.classList.toggle("has-sticky", !noSticky);
   if (view === "post") renderPost(postId);
   if (view === "panel") enterPanel();
-  if (view === "freestyle") FS.loadBeats();
+  if (view === "freestyle") { FS.loadBeats(); requestAnimationFrame(() => FS.draw(0)); }
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -395,31 +395,51 @@ $$("[data-pt]").forEach(b => b.addEventListener("click", () => b.dataset.pt === 
 
 /* ================= panel: instrumentales ================= */
 function renderBeatRows() {
-  $("#beat-rows").innerHTML = S.adminBeats.length ? S.adminBeats.map(b => `<div class="row"><div><span class="st ${b.active ? "publicado" : "borrador"}">${b.active ? "Visible en el entrenador" : "Oculta"}</span><h3 style="margin-top:6px">${esc(b.name)}</h3><div class="muted" style="font-size:15px">Prod. ${esc(b.producer)}${b.bpm ? `, ${esc(b.bpm)} BPM` : ""}</div><audio controls preload="none" src="${esc(img(b.file_path))}" style="margin-top:10px"></audio></div>
-    <div class="side"><button class="btn small" type="button" data-bt="${esc(b.id)}">${b.active ? "Ocultar" : "Mostrar"}</button><button class="btn small" type="button" data-bdel="${esc(b.id)}">Borrar</button></div></div>`).join("")
+  $("#beat-rows").innerHTML = S.adminBeats.length ? S.adminBeats.map(b => `<div class="row" data-row="${esc(b.id)}"><div><span class="st ${b.active ? "publicado" : "borrador"}">${b.active ? "Visible en el entrenador" : "Oculta"}</span>
+    <div class="f" style="background:none;padding:0;margin-top:10px;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)">
+     <label>Nombre<input data-f="name" value="${esc(b.name)}" maxlength="120"></label><label>Productor<input data-f="producer" value="${esc(b.producer)}" maxlength="120"></label><label>BPM<input data-f="bpm" type="number" min="40" max="220" value="${esc(b.bpm ?? "")}"></label>
+    </div><audio controls preload="none" src="${esc(img(b.file_path))}" style="margin-top:10px"></audio></div>
+    <div class="side"><button class="btn small" type="button" data-bsave="${esc(b.id)}">Guardar cambios</button><button class="btn small" type="button" data-bt="${esc(b.id)}">${b.active ? "Ocultar" : "Mostrar"}</button><button class="btn small" type="button" data-bdel="${esc(b.id)}">Borrar</button></div></div>`).join("")
     : `<div class="empty"><p>Todavía no hay instrumentales. Mientras tanto, el entrenador funciona con palabras y cronómetro.</p></div>`;
 }
+const nameFromFile = n => n.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "Beat";
 $("#bt").addEventListener("submit", async e => {
   e.preventDefault();
-  const err = $("#b-err"), ok = $("#b-okmsg"), f = $("#b-file").files[0]; err.hidden = ok.hidden = true;
+  const err = $("#b-err"), ok = $("#b-okmsg"), files = [...$("#b-file").files]; err.hidden = ok.hidden = true;
   const bpm = $("#b-bpm").value ? +$("#b-bpm").value : null;
-  if (!val("b-name") || !val("b-prod") || !f) { err.textContent = "Falta el nombre, el productor o el archivo."; err.hidden = false; return; }
+  if (!val("b-prod") || !files.length) { err.textContent = "Falta el productor o los archivos."; err.hidden = false; return; }
   if (!$("#b-ok").checked) { err.textContent = "Confirma que tienes permiso del productor."; err.hidden = false; return; }
-  if (f.size > 25 * 1024 * 1024) { err.textContent = "El archivo pesa más de 25 MB."; err.hidden = false; return; }
   if (bpm !== null && (bpm < 40 || bpm > 220)) { err.textContent = "El BPM debe estar entre 40 y 220."; err.hidden = false; return; }
-  $("#b-btn").disabled = true; $("#b-btn").textContent = "Subiendo…";
-  try {
-    const path = await api.upload(f, "beats");
-    await api.addBeat({name:val("b-name"), producer:val("b-prod"), bpm, file_path:path, active:true});
-    $("#bt").reset(); ok.textContent = "Listo. La pista ya aparece en Practica freestyle."; ok.hidden = false;
-    S.adminBeats = await api.listAllBeats(); renderBeatRows(); FS.loaded = false;
-  } catch (x) { err.textContent = "No se pudo subir la pista. Revisa que sea MP3 o M4A."; err.hidden = false; }
-  $("#b-btn").disabled = false; $("#b-btn").textContent = "Subir instrumental";
+  const big = files.filter(f => f.size > 25 * 1024 * 1024);
+  const good = files.filter(f => f.size <= 25 * 1024 * 1024);
+  $("#b-btn").disabled = true;
+  let done = 0; const failed = big.map(f => f.name + " (pesa más de 25 MB)");
+  for (const f of good) {
+    $("#b-btn").textContent = `Subiendo ${done + 1} de ${good.length}…`;
+    try {
+      const path = await api.upload(f, "beats");
+      await api.addBeat({name:nameFromFile(f.name), producer:val("b-prod"), bpm, file_path:path, active:true});
+      done++;
+    } catch (x) { failed.push(f.name); }
+  }
+  ok.textContent = `Listo: ${done} ${done === 1 ? "pista subida" : "pistas subidas"}. Ya aparecen en Practica freestyle.`; ok.hidden = !done;
+  if (failed.length) { err.textContent = "No se pudieron subir: " + failed.join(", ") + "."; err.hidden = false; }
+  if (done) $("#bt").reset();
+  try { S.adminBeats = await api.listAllBeats(); } catch (_) {}
+  renderBeatRows(); FS.loaded = false;
+  $("#b-btn").disabled = false; $("#b-btn").textContent = "Subir instrumentales";
 });
 $("#beat-rows").addEventListener("click", async e => {
-  const t = e.target.closest("[data-bt]"), d = e.target.closest("[data-bdel]");
-  const id = (t && t.dataset.bt) || (d && d.dataset.bdel); const b = S.adminBeats.find(x => x.id === id); if (!b) return;
+  const t = e.target.closest("[data-bt]"), d = e.target.closest("[data-bdel]"), sv = e.target.closest("[data-bsave]");
+  const id = (t && t.dataset.bt) || (d && d.dataset.bdel) || (sv && sv.dataset.bsave); const b = S.adminBeats.find(x => x.id === id); if (!b) return;
   try {
+    if (sv) {
+      const row = sv.closest("[data-row]"), g = k => row.querySelector(`[data-f=${k}]`).value.trim();
+      const bpm = g("bpm") ? +g("bpm") : null;
+      if (!g("name") || !g("producer") || (bpm !== null && (bpm < 40 || bpm > 220))) { pErr("Revisa nombre, productor y BPM (entre 40 y 220)."); return; }
+      await api.updateBeat(b.id, {name:g("name"), producer:g("producer"), bpm}); Object.assign(b, {name:g("name"), producer:g("producer"), bpm});
+      sv.textContent = "Guardado"; setTimeout(() => { if (sv.isConnected) sv.textContent = "Guardar cambios"; }, 2000); FS.loaded = false; return;
+    }
     if (t) { await api.updateBeat(b.id, {active:!b.active}); b.active = !b.active; }
     if (d) {
       if (d.dataset.confirm !== "1") { d.dataset.confirm = "1"; d.textContent = "Toca otra vez para borrar"; return; }
@@ -430,11 +450,16 @@ $("#beat-rows").addEventListener("click", async e => {
 });
 
 /* ================= Practica freestyle ================= */
+const RING = 628.32;
+const BGS = ["raysben","sceja","jean","rto","mykest","jhose"].map(n => `assets/thumbs/${n}.jpg`);
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FS = {
-  state:"idle", dur:60, every:10, words:[], idx:-1, acc:0, t0:0, clockOn:false, raf:0, beats:[], loaded:false, ctx:null, gain:null, vol:.8,
-  audio: $("#fs-audio"),
+  state:"idle", dur:60, every:10, words:[], idx:-1, acc:0, t0:0, clockOn:false, raf:0, beats:[], loaded:false,
+  ctx:null, gain:null, an:null, freq:null, vol:.8, muted:false, userPicked:false,
+  audio: $("#fs-audio"), cv: $("#fs-viz"),
   async loadBeats() {
-    if (this.loaded || !api) { if (!api) this.renderBeats(); return; }
+    if (!api) { this.renderBeats(); return; }
+    if (this.loaded) return;
     this.loaded = true;
     try { this.beats = await api.listBeats() || []; } catch (_) { this.beats = []; this.loaded = false; }
     this.renderBeats();
@@ -443,7 +468,7 @@ const FS = {
     const sel = $("#fs-beat"), cur = sel.value;
     sel.innerHTML = `<option value="">Sin beat, solo palabras</option>` + this.beats.map(b => `<option value="${esc(b.id)}">${esc(b.name)}, prod. ${esc(b.producer)}${b.bpm ? ` (${esc(b.bpm)} BPM)` : ""}</option>`).join("");
     if (this.beats.some(b => b.id === cur)) sel.value = cur;
-    else if (this.beats.length && !this.userPicked) sel.value = this.beats[0].id;
+    else if (this.beats.length && !this.userPicked) sel.value = this.beats[Math.floor(Math.random() * this.beats.length)].id;
     $("#fs-beatnote").hidden = !!this.beats.length;
     this.setBeat();
   },
@@ -451,18 +476,22 @@ const FS = {
   setBeat() {
     const b = this.beat();
     $("#fs-beatnow").textContent = b ? `${b.name}, prod. ${b.producer}` : "Sin beat";
+    $("#fs-mute").disabled = !b;
     const src = b ? img(b.file_path) : "";
     if (this.audio.getAttribute("src") !== src) { if (src) { this.audio.src = src; this.audio.load(); } else { this.audio.removeAttribute("src"); this.audio.load(); } }
   },
-  ensureGain() {
-    if (this.ctx || !window.AudioContext && !window.webkitAudioContext) return;
+  ensureGraph() {
+    if (this.ctx) return;
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try {
-      const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C();
-      const srcNode = this.ctx.createMediaElementSource(this.audio); this.gain = this.ctx.createGain();
-      srcNode.connect(this.gain).connect(this.ctx.destination); this.gain.gain.value = this.vol;
-    } catch (_) { this.ctx = null; this.gain = null; }
+      this.ctx = new C();
+      const src = this.ctx.createMediaElementSource(this.audio);
+      this.gain = this.ctx.createGain(); this.an = this.ctx.createAnalyser(); this.an.fftSize = 128; this.an.smoothingTimeConstant = .78;
+      src.connect(this.gain); this.gain.connect(this.an); this.an.connect(this.ctx.destination);
+      this.freq = new Uint8Array(this.an.frequencyBinCount);
+    } catch (_) { this.ctx = null; this.gain = null; this.an = null; }
   },
-  applyVol() { if (this.gain) this.gain.gain.value = this.vol; else this.audio.volume = this.vol; },
+  applyVol() { const v = this.muted ? 0 : this.vol; if (this.gain) this.gain.gain.value = v; else this.audio.volume = v; },
   shuffle() {
     const bank = [...new Set((window.CDB_WORDS || []).map(w => String(w).trim()).filter(Boolean))];
     for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
@@ -471,10 +500,14 @@ const FS = {
   elapsed() { return this.acc + (this.clockOn ? (performance.now() - this.t0) / 1000 : 0); },
   async start() {
     $("#fs-err").hidden = true;
-    if (this.state === "idle" || this.state === "done") { this.shuffle(); this.acc = 0; this.idx = -1; this.audio.currentTime = 0; $("#stage").classList.remove("done"); }
+    if (this.state === "idle" || this.state === "done") {
+      this.shuffle(); this.acc = 0; this.idx = -1; try { this.audio.currentTime = 0; } catch (_) {}
+      $("#stage").classList.remove("done","hot");
+      $("#fs-bg").src = BGS[Math.floor(Math.random() * BGS.length)];
+    }
     const b = this.beat();
     if (b) {
-      this.ensureGain(); this.applyVol();
+      this.ensureGraph(); this.applyVol();
       try { if (this.ctx && this.ctx.state === "suspended") await this.ctx.resume(); await this.audio.play(); }
       catch (x) { $("#fs-err").textContent = "No se pudo reproducir el beat. Revisa tu conexión o elige Sin beat."; $("#fs-err").hidden = false; return; }
     }
@@ -484,43 +517,82 @@ const FS = {
   pause() {
     if (this.state !== "running") return;
     this.acc = this.elapsed(); this.clockOn = false; this.audio.pause(); this.state = "paused";
-    cancelAnimationFrame(this.raf); this.ui(); this.paint();
+    cancelAnimationFrame(this.raf); this.ui(); this.paint(); this.draw(0);
   },
   reset() {
     cancelAnimationFrame(this.raf); this.audio.pause(); try { this.audio.currentTime = 0; } catch (_) {}
-    this.state = "idle"; this.acc = 0; this.clockOn = false; this.idx = -1; $("#stage").classList.remove("done");
-    $("#fs-word").textContent = "Pulsa Empezar"; $("#fs-word").classList.add("idle"); this.ui(); this.paint();
+    this.state = "idle"; this.acc = 0; this.clockOn = false; this.idx = -1;
+    $("#stage").classList.remove("done","hot");
+    const w = $("#fs-word"); w.textContent = "Pulsa Empezar"; w.classList.add("idle"); $("#fs-wn").textContent = "Tu palabra";
+    this.ui(); this.paint(); this.draw(0);
   },
   finish() {
     cancelAnimationFrame(this.raf); this.acc = this.dur; this.clockOn = false; this.audio.pause(); this.state = "done";
-    $("#fs-word").textContent = "¡Tiempo!"; $("#fs-word").classList.remove("idle"); $("#stage").classList.add("done"); this.ui(); this.paint();
+    const w = $("#fs-word"); w.textContent = "¡Tiempo!"; w.classList.remove("idle"); this.swap(w);
+    $("#fs-wn").textContent = `Rimaste ${this.idx + 1} ${this.idx ? "palabras" : "palabra"}`;
+    $("#stage").classList.remove("hot"); $("#stage").classList.add("done");
+    this.ui(); this.paint(); this.draw(0);
   },
+  swap(w) { if (reduce) return; w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap"); },
   loop() {
     const e = this.elapsed();
     if (e >= this.dur) { this.finish(); return; }
     const i = Math.min(Math.floor(e / this.every), this.words.length - 1);
-    if (i !== this.idx) { this.idx = i; const w = $("#fs-word"); w.textContent = this.words[i] || ""; w.classList.remove("idle"); }
-    this.paint();
+    if (i !== this.idx) {
+      this.idx = i; const w = $("#fs-word"); w.textContent = this.words[i] || ""; w.classList.remove("idle"); this.swap(w);
+      $("#fs-wn").textContent = `Palabra ${i + 1} de ${Math.ceil(this.dur / this.every)}`;
+    }
+    $("#stage").classList.toggle("hot", this.dur - e <= 10);
+    this.paint(); this.draw(e);
     this.raf = requestAnimationFrame(() => this.loop());
   },
   paint() {
     const e = this.state === "idle" ? 0 : Math.min(this.elapsed(), this.dur), left = Math.max(0, Math.ceil(this.dur - e - 1e-6));
     $("#fs-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    $("#fs-prog").style.width = (e / this.dur * 100) + "%";
-    $("#fs-wbar").style.width = this.state === "idle" || this.state === "done" ? "0" : ((e % this.every) / this.every * 100) + "%";
+    $("#fs-ring").style.strokeDashoffset = (RING * (e / this.dur)).toFixed(1);
+    $("#fs-wbar").style.width = this.state === "running" || this.state === "paused" ? ((e % this.every) / this.every * 100) + "%" : "0";
+  },
+  draw(e) {
+    const cv = this.cv, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const n = W < 520 ? 28 : 56, bw = W / n;
+    let lows = 0, vals = new Array(n).fill(0);
+    if (this.an && this.state === "running" && this.beat() && !this.audio.paused) {
+      this.an.getByteFrequencyData(this.freq);
+      for (let k = 0; k < n; k++) vals[k] = this.freq[Math.min(this.freq.length - 1, 1 + Math.floor(Math.pow(k / n, 1.7) * this.freq.length * .7))] / 255;
+      lows = (this.freq[1] + this.freq[2] + this.freq[3]) / 765;
+    } else if (this.state === "running") {
+      const ph = (e * 1.5) % 1; lows = Math.max(0, 1 - ph * 3) * .6;
+      for (let k = 0; k < n; k++) vals[k] = .18 + .22 * Math.abs(Math.sin(k * .55 + e * 2.2)) + lows * .4 * Math.exp(-k / 9);
+    } else for (let k = 0; k < n; k++) vals[k] = .06 + .05 * Math.abs(Math.sin(k * .7));
+    const hot = $("#stage").classList.contains("hot");
+    for (let k = 0; k < n; k++) {
+      const h = Math.max(3, vals[k] * H * .95);
+      g.fillStyle = hot ? `rgba(255,45,61,${.35 + vals[k] * .5})` : `rgba(140,165,255,${.25 + vals[k] * .55})`;
+      g.fillRect(k * bw + bw * .18, H - h, bw * .64, h);
+    }
+    if (!reduce) $("#fs-card").style.setProperty("--kick", (1 + Math.min(.05, lows * .06)).toFixed(3));
   },
   ui() {
     const go = $("#fs-go"), st = this.state;
-    go.textContent = st === "running" ? "Pausar" : st === "paused" ? "Seguir" : st === "done" ? "Otra ronda" : "Empezar";
-    go.classList.toggle("pause", st === "running");
-    $("#fs-state").textContent = {idle:"Listo para arrancar", running:"Rapeando", paused:"En pausa", done:"Ronda terminada"}[st];
+    $("#fs-go-l").textContent = st === "running" ? "Pausar" : st === "paused" ? "Seguir" : st === "done" ? "Otra ronda" : "Empezar";
+    go.classList.toggle("running", st === "running");
+    $("#fs-state").textContent = {idle:"Listo", running:"Rapeando", paused:"En pausa", done:"Ronda terminada"}[st];
     const lock = st === "running" || st === "paused";
     $$("#fs-dur button,#fs-int button").forEach(b => b.disabled = lock);
     $("#fs-beat").disabled = lock;
   },
 };
+(function ticks() {
+  let t = "";
+  for (let k = 0; k < 60; k++) { const a = k / 60 * Math.PI * 2, big = k % 5 === 0, r1 = big ? 106 : 109, r2 = 116; t += `<line class="${big ? "big" : ""}" x1="${(120 + r1 * Math.cos(a)).toFixed(1)}" y1="${(120 + r1 * Math.sin(a)).toFixed(1)}" x2="${(120 + r2 * Math.cos(a)).toFixed(1)}" y2="${(120 + r2 * Math.sin(a)).toFixed(1)}"/>`; }
+  $("#fs-ticks").innerHTML = t;
+})();
 $("#fs-go").addEventListener("click", () => FS.state === "running" ? FS.pause() : FS.start());
 $("#fs-reset").addEventListener("click", () => FS.reset());
+$("#fs-mute").addEventListener("click", () => { FS.muted = !FS.muted; $("#fs-mute").setAttribute("aria-pressed", FS.muted); $("#fs-mute-l").textContent = FS.muted ? "Sin sonido" : "Sonido"; FS.applyVol(); });
 function seg(id, key) {
   $(id).addEventListener("click", e => {
     const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return;
@@ -533,8 +605,9 @@ $("#fs-vol").addEventListener("input", e => { FS.vol = +e.target.value / 100; $(
 FS.audio.addEventListener("waiting", () => { if (FS.state === "running" && FS.clockOn) { FS.acc = FS.elapsed(); FS.clockOn = false; } });
 FS.audio.addEventListener("playing", () => { if (FS.state === "running" && !FS.clockOn) { FS.t0 = performance.now(); FS.clockOn = true; } });
 document.addEventListener("visibilitychange", () => { if (document.hidden && FS.state === "running") FS.pause(); });
+window.addEventListener("resize", () => { if (FS.state !== "running") FS.draw(0); });
 document.addEventListener("keydown", e => {
-  if ($("[data-view=freestyle]").hidden || /input|select|textarea/i.test(e.target.tagName)) return;
+  if ($("[data-view=freestyle]").hidden || /input|select|textarea|button/i.test(e.target.tagName)) return;
   if (e.code === "Space") { e.preventDefault(); $("#fs-go").click(); }
 });
 
