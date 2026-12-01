@@ -12,6 +12,8 @@ const BASE = process.env.SITE_BASE || (cname ? "/" : "/cypherdebarrio/");
 const SITE = ORIGIN + BASE;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtLine = l => { const m = /^(.+?)\s+[—–-]\s+(https:\/\/\S+)$/.exec(l); if (m) return `<a class="link" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>`; return esc(l).replace(/https:\/\/[^\s<]+/g, u => `<a class="link" href="${u}" target="_blank" rel="noopener">${u}</a>`); };
+const fmtBody = b => String(b || "").split(/\n\s*\n/).filter(s => s.trim()).map(p => `<p>${p.trim().split("\n").map(fmtLine).join("<br>")}</p>`).join("");
 const slugify = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "x";
 const itemSlug = it => `${slugify(it.title || it.artist || it.type)}-${String(it.id).slice(0, 6)}`;
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -67,7 +69,7 @@ function articleHtml(it) {
   const meta = [];
   if (it.type === "agenda") { if (it.date) meta.push(`<span><b>Fecha:</b> ${esc(fdate(it.date))}${it.time ? ", " + esc(it.time) : ""}</span>`); if (it.place || it.city) meta.push(`<span><b>Lugar:</b> ${esc([it.place, it.city].filter(Boolean).join(", "))}</span>`); }
   else { if (it.date) meta.push(`<span>${esc(fdate(it.date))}</span>`); if (it.author) meta.push(`<span>Por ${esc(it.author)}</span>`); if (it.source) meta.push(`<span>Fuente: ${esc(it.source)}</span>`); }
-  const body = String(it.body || "").split(/\n\s*\n/).filter(s => s.trim()).map(p => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+  const body = fmtBody(it.body);
   const hero = it.type !== "galeria" && abs(it.image) ? `<img class="hero-img" src="${esc(abs(it.image))}" alt="">` : "";
   return `<span class="type">${esc(TYPE1[it.type] || "")}</span><h1 style="font-size:clamp(36px,5vw,56px);margin-top:6px">${esc(postTitle(it))}</h1><div class="meta">${meta.join("")}</div>${hero}<div class="body">${body}</div>`;
 }

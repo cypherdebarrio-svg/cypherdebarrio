@@ -2,6 +2,8 @@
 "use strict";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtLine = l => { const m = /^(.+?)\s+[—–-]\s+(https:\/\/\S+)$/.exec(l); if (m) return `<a class="link" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>`; return esc(l).replace(/https:\/\/[^\s<]+/g, u => `<a class="link" href="${u}" target="_blank" rel="noopener">${u}</a>`); };
+const fmtBody = b => String(b || "").split(/\n\s*\n/).filter(s => s.trim()).map(p => `<p>${p.trim().split("\n").map(fmtLine).join("<br>")}</p>`).join("");
 const safeUrl = u => typeof u === "string" && /^https:\/\//i.test(u) ? u : "";
 const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -180,7 +182,7 @@ function renderPost(id) {
     if (it.source) { const su = safeUrl(it.source_url); meta.push(`<span>Fuente: ${su ? `<a class="link" href="${esc(su)}" target="_blank" rel="noopener">${esc(it.source)}</a>` : esc(it.source)}</span>`); }
   }
   const hero = it.type !== "galeria" ? img(it.image) : "";
-  const body = String(it.body || "").split(/\n\s*\n/).filter(s => s.trim()).map(p => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+  const body = fmtBody(it.body);
   const link = safeUrl(it.url);
   const media = (it.photos || []).map(img).filter(Boolean);
   const isVid = u => /\.(mp4|webm|mov)(\?|$)/i.test(u);
