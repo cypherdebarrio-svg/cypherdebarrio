@@ -132,20 +132,54 @@ function loadingMsg(el, list, emptyText) {
   else if (!list.length) { el.hidden = false; el.textContent = emptyText; }
   else el.hidden = true;
 }
+const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+const CREDIT = "Video: Cypher de Barrio";
+function archiveCard(it, n) {
+  const href = safeUrl(it.url), src = img(it.image), name = it.artist || it.title || "Cypher";
+  const meta = [it.city, fdate(it.date)].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join("");
+  const pic = `<div class="ph">${src ? `<img src="${esc(src)}" alt="${esc(name)}" width="640" height="360" loading="lazy" decoding="async">` : `<div class="noimg">${esc(name)}</div>`}</div>`;
+  const body = `${pic}<span class="no">N.º ${String(n).padStart(2, "0")}</span><h3>${esc(name)}</h3>${it.title && it.artist ? `<div class="sub">${esc(it.title)}</div>` : ""}<div class="meta">${meta}</div><div class="credit">${CREDIT}</div>`;
+  const artist = it.artist ? `<a class="artist-link" href="artistas/${esc(artistSlug(it.artist))}/">Perfil de artista →</a>` : "";
+  return `<article class="arch">${href ? `<a class="card-main" href="${esc(href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card-main">${body}</div>`}${artist}</article>`;
+}
+function dateRow(it) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(it.date || "");
+  const dow = m ? DIAS[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] : "";
+  const where = [it.place, it.city].filter(Boolean).join(", ");
+  return `<li><a class="date-row" href="escena/${esc(itemSlug(it))}/"><span class="dr-day"><span>${m ? MESES[+m[2] - 1] : ""}</span><b>${m ? +m[3] : "?"}</b><span>${dow}</span></span><span class="dr-info">${it.city ? `<span class="dr-city">${esc(it.city)}</span>` : ""}<strong>${esc(it.title || "Evento")}</strong>${where || it.time ? `<span class="dr-where">${esc([it.place, it.time].filter(Boolean).join(" · "))}</span>` : ""}</span><span class="dr-go" aria-hidden="true">→</span></a></li>`;
+}
 function renderHome() {
+  const now = new Date(); $("#issue").textContent = `${MESES_L[now.getMonth()][0].toUpperCase()}${MESES_L[now.getMonth()].slice(1)} ${now.getFullYear()}`;
   const cy = cyphers(), feat = cy.find(i => i.featured) || cy[0], F = $("#featured");
   if (feat) {
     const href = safeUrl(feat.url), src = img(feat.image), name = feat.artist || feat.title || "Cypher";
-    F.innerHTML = `<a class="feat" ${href ? `href="${esc(href)}" target="_blank" rel="noopener"` : ""}><div class="ph">${src ? `<img src="${esc(src)}" alt="${esc(name)}">` : ""}<span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2457ff"/><path d="M8 6l6 4-6 4z" fill="#fff"/></svg>Ver cypher</span></div><div class="cap"><div><span class="chip">Destacado</span><h2>${esc(name)}</h2></div><span class="muted">${esc([feat.city, fdate(feat.date)].filter(Boolean).join(", "))}</span></div></a>`;
+    const meta = [feat.city, fdate(feat.date), CREDIT].filter(Boolean).join(" · ");
+    const pic = `<div class="ph">${src ? `<img src="${esc(src)}" alt="${esc(name)}" width="640" height="360" fetchpriority="high" decoding="async">` : ""}<span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2457ff"/><path d="M8 6l6 4-6 4z" fill="#fff"/></svg>Ver cypher</span></div>`;
+    F.innerHTML = `${href ? `<a class="cover-main" href="${esc(href)}" target="_blank" rel="noopener">` : `<div class="cover-main">`}${pic}<div class="cover-cap"><span class="kick">Cypher destacado</span><h2>${esc(name)}</h2>${feat.title && feat.artist ? `<p class="sub">${esc(feat.title)}</p>` : ""}<p class="credit">${esc(meta)}</p></div>${href ? "</a>" : "</div>"}${feat.artist ? `<a class="artist-link" href="artistas/${esc(artistSlug(feat.artist))}/">Perfil de artista →</a>` : ""}`;
     F.hidden = false;
   } else F.hidden = S.loaded;
-  const rest = cy.filter(i => i !== feat).slice(0, 4);
-  $("#home-cyphers").innerHTML = rest.map(cypherCard).join("");
+  // Próximas fechas: agenda de hoy en adelante, por fecha; si no hay, publicaciones recientes
+  const t = today();
+  const up = pub().filter(i => i.type === "agenda" && i.date && i.date.slice(0, 10) >= t)
+    .sort((a, b) => a.date.localeCompare(b.date) || String(a.time || "").localeCompare(String(b.time || ""))).slice(0, 5);
+  const recent = up.length ? [] : posts().slice(0, 4);
+  $("#home-dates-title").textContent = up.length || !S.loaded ? "Próximas fechas" : "Publicaciones recientes";
+  $("#home-dates").innerHTML = up.map(dateRow).join(""); $("#home-dates").hidden = !up.length;
+  $("#home-posts").innerHTML = recent.map(postCard).join(""); $("#home-posts").hidden = !recent.length;
+  loadingMsg($("#home-dates-msg"), up.length || recent.length ? [1] : [], "Todavía no hay publicaciones.");
+  $("#home-dates-band").hidden = S.loaded && !up.length && !recent.length;
+  // Archivo de cyphers
+  const rest = cy.filter(i => i !== feat).slice(0, 6);
+  $("#home-cyphers").innerHTML = rest.map((it, i) => archiveCard(it, i + 1)).join("");
   loadingMsg($("#home-cyphers-msg"), rest.length || feat ? [1] : [], "");
   $("#home-cyphers-band").hidden = S.loaded && !rest.length;
-  const ps = posts().slice(0, 4);
-  $("#home-posts").innerHTML = ps.map(postCard).join("");
-  $("#home-posts-band").hidden = !ps.length;
+}
+// En el celular, una sola invitación a enviar a la vista: la barra fija se esconde
+// cuando hay otro botón de "Envía tu cypher" en pantalla.
+if ("IntersectionObserver" in window) {
+  const seen = new Set();
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); $("#sticky").classList.toggle("off", seen.size > 0); });
+  $$("[data-send]").forEach(el => io.observe(el));
 }
 function renderCyphers() {
   const q = $("#cy-q").value.trim().toLowerCase();

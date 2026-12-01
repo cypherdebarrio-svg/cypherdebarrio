@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202612010514">
+<link rel="stylesheet" href="styles.css?v=202612011500">
 </head>
 <body data-page="inicio" data-id="">
 
@@ -38,66 +38,67 @@
 
 <main style="min-height:calc(100svh - 230px)">
 <!-- INICIO -->
-<section data-view="inicio">
- <div class="band dark">
-  <div class="wrap intro">
-   <div class="t">
-    <h1>Cypher de Barrio</h1>
-    <p>Cyphers, noticias y fotos de la escena del rap.</p>
-   </div>
-   <div class="f" id="featured"><div class="feat"><div class="ph"></div></div></div>
-   <div class="a actions">
-    <a class="btn primary" href="enviar/">Envía tu cypher</a>
-    <a class="btn" href="cyphers/">Ver cyphers</a>
+<section data-view="inicio" class="home">
+ <!-- 1. Portada -->
+ <div class="dark cover-band">
+  <div class="wrap">
+   <div class="issue-bar"><span>Edición <span id="issue">Cali</span></span><span>124 mil suscriptores · 1.100 videos</span></div>
+   <h1 class="masthead"><span>Cypher</span> <span>de Barrio</span></h1>
+   <div class="cover-grid">
+    <div class="cover-copy">
+     <p class="cover-lede">Desde Cali: cyphers, batallas y agenda de hip hop</p>
+     <div class="cover-actions">
+      <a class="btn primary" href="cyphers/">Ver cyphers</a>
+      <a class="link cover-send" href="enviar/" data-send>Envía tu cypher</a>
+     </div>
+    </div>
+    <div class="cover-story" id="featured"><div class="ph"></div></div>
    </div>
   </div>
  </div>
 
- <div class="band" id="home-cyphers-band">
+ <!-- 2. Próximas fechas (o publicaciones recientes) -->
+ <div class="band" id="home-dates-band">
   <div class="wrap">
-   <div class="sec-head"><h2>Últimos cyphers</h2><a class="link" href="cyphers/">Todos los cyphers</a></div>
-   <div class="grid" id="home-cyphers"></div>
+   <div class="sec-head mag-head"><h2 id="home-dates-title">Próximas fechas</h2><a class="link" href="escena/">Ir a La escena</a></div>
+   <ol class="dates" id="home-dates"></ol>
+   <div class="posts" id="home-posts" hidden></div>
+   <p class="muted" id="home-dates-msg" hidden></p>
+  </div>
+ </div>
+
+ <!-- 3. Archivo de cyphers -->
+ <div class="band soft" id="home-cyphers-band">
+  <div class="wrap">
+   <div class="sec-head mag-head"><h2>Archivo de cyphers</h2><span class="head-links"><a class="link" href="artistas/">Artistas</a><a class="link" href="cyphers/">Todo el archivo</a></span></div>
+   <div class="archive" id="home-cyphers"></div>
    <p class="muted" id="home-cyphers-msg" hidden></p>
   </div>
  </div>
 
- <div class="band soft" id="home-posts-band" hidden>
-  <div class="wrap">
-   <div class="sec-head"><h2>Publicaciones recientes</h2><a class="link" href="escena/">Ir a La escena</a></div>
-   <div class="posts" id="home-posts"></div>
-  </div>
+ <!-- 4. Improvisa 60 segundos -->
+ <div class="wrap">
+  <a class="impro" href="freestyle/">
+   <b class="impro-n" aria-hidden="true">60</b>
+   <span class="impro-t"><strong>Improvisa 60 segundos</strong><span>Cronómetro, palabras al azar y beats de CDB. Sin cuenta.</span></span>
+   <span class="impro-go">Empezar <span aria-hidden="true">→</span></span>
+  </a>
  </div>
 
- <div class="band">
-  <div class="wrap about">
-   <div>
-    <h2>Qué es Cypher de Barrio</h2>
-    <p style="margin-top:16px">Grabamos cyphers y sesiones de freestyle con artistas que vienen subiendo. También hacemos entrevistas, reacciones y cubrimos batallas y eventos de hip hop.</p>
-    <p>Si rapeas y tienes un video bueno, mándalo. Lo vemos todo. Los que seleccionamos salen con el logo de CDB y tu crédito.</p>
-    <div class="socials">
-     <a class="btn small" href="https://www.youtube.com/@cypherdebarrio">YouTube</a>
-     <a class="btn small" href="https://www.instagram.com/cypherdebarrio/">Instagram</a>
-     <a class="btn small" href="https://www.facebook.com/Cypherdebarrio/">Facebook</a>
-    </div>
-   </div>
-   <ul class="facts">
-    <li><b>124 mil</b>suscriptores en YouTube</li>
-    <li><b>1.100</b>videos publicados en el canal</li>
-   </ul>
-  </div>
- </div>
-
- <div class="band dark">
-  <div class="wrap cta-band">
+ <!-- 5. Invitación a enviar -->
+ <div class="band invite-band">
+  <div class="wrap"><div class="invite">
    <div>
     <h2>¿Grabaste un cypher?</h2>
-    <p>El envío es gratis y no necesitas cuenta. Lo revisamos y, si queda seleccionado, lo publicamos con tu crédito.</p>
+    <p>Mándalo por aquí. Si lo seleccionamos, lo publicamos en YouTube, Instagram y Facebook con tu nombre y tu crédito.</p>
    </div>
-   <div class="actions">
-    <a class="btn primary" href="enviar/">Envía tu cypher</a>
-    <a class="btn" href="freestyle/">Practica freestyle</a>
-   </div>
-  </div>
+   <ul class="invite-facts">
+    <li><b>Gratis</b>Enviar tu video no cuesta nada.</li>
+    <li><b>Sin cuenta</b>Solo llenas el formulario con el enlace del video.</li>
+    <li><b>Con tu crédito</b>Los videos seleccionados salen con tu nombre artístico.</li>
+   </ul>
+   <a class="btn primary invite-btn" href="enviar/" data-send>Envía tu cypher</a>
+  </div></div>
  </div>
 </section>
 
@@ -416,6 +417,6 @@
 <script src="config.js?v=202611301910"></script>
 <script src="words.js?v=202611301910"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=202612010514"></script>
+<script src="app.js?v=202612011500"></script>
 </body>
 </html>

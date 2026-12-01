@@ -289,3 +289,111 @@ audio{width:100%;max-width:320px}
 .card .artist-link{font-size:15px;font-weight:700;color:var(--blue);text-decoration:none;margin-top:6px;display:inline-flex;min-height:32px;align-items:center}
 .card .artist-link:hover{text-decoration:underline}
 .card .card-main{display:block;text-decoration:none;color:inherit}
+
+/* ================= portada: revista independiente de hip hop, desde Cali =================
+   Titulares en Anton, texto en Archivo, filetes negros como en una revista impresa.
+   El azul queda solo para botones y enlaces. Las fotos y fotogramas de los artistas mandan. */
+.cover-band{padding-block:14px clamp(36px,5vw,64px)}
+.issue-bar{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bdbdbd;padding:10px 0;border-bottom:1px solid #fff}
+.masthead{font-size:clamp(58px,11.6vw,168px);line-height:.86;text-transform:uppercase;letter-spacing:-.005em;margin:clamp(14px,2vw,22px) 0 clamp(18px,2.6vw,30px);padding-bottom:clamp(12px,1.6vw,20px);border-bottom:6px solid #fff;white-space:nowrap}
+.cover-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px 56px;align-items:start}
+.cover-lede{font-size:clamp(22px,2.8vw,38px);line-height:1.15;font-weight:600;max-width:13em;margin:0 0 28px;text-wrap:balance}
+.cover-actions{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.cover-actions .btn{min-width:180px}
+.cover-send{color:#8fa8ff;min-height:44px;display:inline-flex;align-items:center}
+.cover-story .cover-main{display:block;text-decoration:none;color:inherit}
+.cover-story .ph{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1a1a1a}
+.cover-story .ph img{width:100%;height:100%;object-fit:cover}
+.cover-cap{border-top:1px solid #fff;margin-top:14px;padding-top:12px}
+.kick{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bdbdbd;margin-bottom:6px}
+.cover-cap h2{font-size:clamp(30px,3.4vw,44px);text-transform:uppercase}
+.cover-cap .sub{margin:4px 0 0;font-size:17px;color:#e4e4e4}
+.cover-cap .credit{margin:8px 0 0;font-size:14px;color:#bdbdbd}
+.cover-story .artist-link{display:inline-flex;align-items:center;min-height:44px;color:#8fa8ff;font-weight:700;text-decoration:none}
+.cover-story .artist-link:hover,.cover-main:hover h2{text-decoration:underline;text-underline-offset:4px}
+
+/* cabeceras de sección con filete */
+.mag-head{border-top:6px solid #000;padding-top:14px;margin-bottom:8px}
+.mag-head h2{text-transform:uppercase}
+.head-links{display:flex;gap:4px 22px;flex-wrap:wrap}
+
+/* próximas fechas: guía de eventos */
+.dates{list-style:none;margin:0;padding:0}
+.dates li{border-bottom:1px solid #000}
+.date-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:0 20px;align-items:center;padding:16px 0;text-decoration:none;color:inherit;min-height:88px}
+.dr-day{display:flex;flex-direction:column;line-height:1}
+.dr-day b{font:400 52px/0.95 Anton,Impact,sans-serif}
+.dr-day span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.dr-day b{margin:2px 0 4px}
+.dr-info{display:flex;flex-direction:column;gap:3px}
+.dr-city{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.dr-info strong{font-size:clamp(18px,1.8vw,22px);line-height:1.25;font-weight:700}
+.dr-where{font-size:15px;color:var(--muted)}
+.dr-go{font-size:22px;font-weight:700;color:var(--blue)}
+.date-row:hover strong{text-decoration:underline;text-underline-offset:3px}
+#home-posts{margin-top:20px}
+
+/* archivo de cyphers */
+.archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;margin-top:22px}
+.arch{display:flex;flex-direction:column}
+.arch .card-main{display:block;text-decoration:none;color:inherit}
+.arch .ph{aspect-ratio:16/9;overflow:hidden;background:#111;position:relative}
+.arch .ph img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.arch .card-main:hover .ph img{transform:scale(1.03)}
+.arch .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:400 26px Anton,sans-serif;padding:12px;text-align:center}
+.arch .no{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--muted);margin-top:14px;padding-top:10px;border-top:1px solid #000}
+.arch h3{font-size:26px;text-transform:uppercase;margin-top:6px}
+.arch .sub{font-size:16px;margin-top:2px}
+.arch .meta{font-size:14px;color:var(--muted);margin-top:6px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.arch .credit{font-size:13px;color:var(--muted);margin-top:2px}
+.arch .artist-link{font-size:15px;font-weight:700;color:var(--blue);text-decoration:none;margin-top:6px;display:inline-flex;min-height:44px;align-items:center}
+.arch .artist-link:hover{text-decoration:underline}
+
+/* improvisa 60 segundos */
+.impro{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 22px;align-items:center;background:#000;color:#fff;text-decoration:none;padding:18px 24px;margin-block:clamp(28px,4vw,48px)}
+.impro-n{font:400 64px/1 Anton,Impact,sans-serif;padding-right:22px;border-right:1px solid #fff}
+.impro-t{display:flex;flex-direction:column;gap:2px}
+.impro-t strong{font:400 26px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.impro-t span{color:#cfcfcf;font-size:15px}
+.impro-go{font-weight:700;color:#8fa8ff;white-space:nowrap}
+.impro:hover .impro-go{text-decoration:underline;text-underline-offset:3px}
+
+/* invitación a enviar */
+.invite-band{padding-top:0}
+.invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"t f" "b f";gap:20px 56px;border-top:6px solid #000;padding-top:22px}
+.invite>div{grid-area:t}
+.invite h2{text-transform:uppercase;font-size:clamp(36px,5vw,64px)}
+.invite p{margin:14px 0 0;max-width:30em;font-size:18px}
+.invite-facts{grid-area:f;list-style:none;margin:0;padding:0}
+.invite-facts li{border-top:1px solid #000;padding:12px 0;font-size:16px;color:#333}
+.invite-facts li:last-child{border-bottom:1px solid #000}
+.invite-facts b{display:block;font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;color:#000;margin-bottom:2px}
+.invite-btn{grid-area:b;justify-self:start;min-width:220px}
+
+.sticky-cta{transition:transform .25s ease}
+.sticky-cta.off{transform:translateY(110%)}
+
+@media(max-width:860px){
+ .cover-grid{grid-template-columns:minmax(0,1fr)}
+ .cover-story{order:2}
+ .archive{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .invite{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "b"}
+}
+@media(max-width:700px){
+ .masthead{font-size:24vw;border-bottom-width:5px}
+ .masthead span{display:block}
+ .cover-lede{margin-bottom:20px}
+ .cover-actions .btn{flex:1 1 100%}
+ .cover-actions .cover-send{flex:1 1 100%;justify-content:center}
+ .archive{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);scroll-padding-inline:max(4vw,16px);scrollbar-width:none}
+ .archive::-webkit-scrollbar{display:none}
+ .arch{flex:0 0 80%;scroll-snap-align:start}
+ .date-row{grid-template-columns:70px minmax(0,1fr) auto;gap:0 14px}
+ .dr-day b{font-size:42px}
+ .impro{grid-template-columns:auto minmax(0,1fr);padding:16px 18px}
+ .impro-n{font-size:48px;padding-right:16px}
+ .impro-go{grid-column:2}
+ .invite-btn{justify-self:stretch}
+ .mag-head{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.arch .ph img,.sticky-cta{transition:none}}
