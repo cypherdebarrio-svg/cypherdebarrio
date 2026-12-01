@@ -55,27 +55,47 @@ const api = window.CDB_MOCK_API || (() => {
 })();
 const img = p => !p ? "" : /^https:\/\//i.test(p) ? p : /^assets\/[\w./-]+$/.test(p) ? p : api ? api.publicUrl(p) : "";
 
+const slugify = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "x";
+const itemSlug = it => `${slugify(it.title || it.artist || it.type)}-${String(it.id).slice(0, 6)}`;
+const artistSlug = n => slugify(n);
+const BASE = new URL(document.baseURI).pathname;
 const S = {items:[], loaded:false, loadErr:false, scTab:null, admin:false, email:"", subs:[], allItems:[], beats:[], adminBeats:[], subFilter:"recibido", pubFilter:"todo", editing:null, edImgs:[], fromSub:null};
 
 /* ================= rutas ================= */
-const VIEWS = ["inicio","cyphers","escena","post","freestyle","enviar","comparte","panel","privacidad"];
+const VIEWS = ["inicio","cyphers","artistas","artista","escena","post","freestyle","enviar","comparte","panel","privacidad"];
+const LEGACY = {inicio:"", cyphers:"cyphers/", escena:"escena/", freestyle:"freestyle/", enviar:"enviar/", comparte:"comparte/", panel:"panel/", privacidad:"privacidad/"};
+let VIEW = "inicio", VIEW_ID = "";
+function resolveView() {
+  // 1) enlaces viejos con #seccion
+  const h = location.hash.slice(1);
+  if (h && !/access_token=|error_description=/.test(h)) {
+    if (h.startsWith("post-")) { location.replace(BASE + "escena/?p=" + encodeURIComponent(h.slice(5))); return false; }
+    if (h in LEGACY) { location.replace(BASE + LEGACY[h]); return false; }
+  }
+  // 2) la página trae su vista; si no (404), se deduce de la dirección
+  let v = document.body.dataset.page || "", id = document.body.dataset.id || "";
+  if (!v) {
+    const parts = location.pathname.slice(BASE.length).split("/").filter(Boolean);
+    if (!parts.length) v = "inicio";
+    else if (parts[0] === "escena" && parts[1]) { v = "post"; id = parts[1]; }
+    else if (parts[0] === "artistas" && parts[1]) { v = "artista"; id = parts[1]; }
+    else v = VIEWS.includes(parts[0]) ? parts[0] : "inicio";
+  }
+  const q = new URLSearchParams(location.search).get("p");
+  if (v === "escena" && q) { v = "post"; id = q; }
+  VIEW = VIEWS.includes(v) ? v : "inicio"; VIEW_ID = id; return true;
+}
 function route() {
-  const h = (location.hash || "#inicio").slice(1);
-  let view = h, postId = null;
-  if (h.startsWith("post-")) { view = "post"; postId = h.slice(5); }
-  if (!VIEWS.includes(view)) view = "inicio";
-  if (view !== "freestyle" && FS.state === "running") FS.pause();
-  $$("[data-view]").forEach(s => s.hidden = s.dataset.view !== view);
-  const navKey = view === "post" || view === "comparte" ? "escena" : view;
+  const view = VIEW;
+  $$("section[data-view]").forEach(s => s.hidden = s.dataset.view !== view);
+  const navKey = view === "post" || view === "comparte" ? "escena" : view === "artistas" || view === "artista" ? "cyphers" : view;
   $$("[data-nav]").forEach(a => a.dataset.nav === navKey ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   const noSticky = ["enviar","panel","comparte","freestyle","privacidad"].includes(view);
   $("#sticky").hidden = noSticky; document.body.classList.toggle("has-sticky", !noSticky);
-  if (view === "post") renderPost(postId);
+  if (view === "post") renderPost(VIEW_ID);
   if (view === "panel") enterPanel();
   if (view === "freestyle") { FS.loadBeats(); requestAnimationFrame(() => FS.draw(0)); }
-  window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", route);
 
 /* ================= parte pública ================= */
 const pub = () => S.items.filter(i => i.status === "published");
@@ -89,7 +109,8 @@ function thumb(it, label) {
 function cypherCard(it) {
   const href = safeUrl(it.url), name = it.artist || it.title || "Cypher";
   const inner = `${thumb(it, name)}<h3>${esc(name)}</h3>${it.title && it.artist ? `<div class="sub">${esc(it.title)}</div>` : ""}<div class="meta">${it.city ? `<span>${esc(it.city)}</span>` : ""}${it.date ? `<span>${esc(fdate(it.date))}</span>` : ""}</div>`;
-  return href ? `<a class="card" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="card">${inner}</div>`;
+  const artist = it.artist && VIEW !== "artista" ? `<a class="artist-link" href="artistas/${esc(artistSlug(it.artist))}/">Ver artista →</a>` : "";
+  return `<div class="card">${href ? `<a class="card-main" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="card-main">${inner}</div>`}${artist}</div>`;
 }
 function postTitle(it) { const t = it.title || ""; return it.type === "lanzamiento" && it.artist && !t.toLowerCase().includes(it.artist.toLowerCase()) ? `${it.artist}: ${t}` : t; }
 function postCard(it) {
@@ -101,7 +122,7 @@ function postCard(it) {
   if (it.date) meta.push(fdate(it.date));
   if (it.type === "noticia" && it.author) meta.push("Por " + it.author);
   if ((it.type === "galeria" || it.type === "agenda") && it.city) meta.push(it.city);
-  return `<a class="card" href="#post-${esc(it.id)}">${ph}<span class="type" style="margin-top:12px">${esc(TYPE1[it.type] || "")}</span><h3 style="margin-top:4px">${esc(postTitle(it))}</h3><div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join("")}</div></a>`;
+  return `<a class="card" href="escena/${esc(itemSlug(it))}/">${ph}<span class="type" style="margin-top:12px">${esc(TYPE1[it.type] || "")}</span><h3 style="margin-top:4px">${esc(postTitle(it))}</h3><div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join("")}</div></a>`;
 }
 function loadingMsg(el, list, emptyText) {
   if (!S.loaded && !S.loadErr) { el.hidden = false; el.textContent = "Cargando…"; }
@@ -144,8 +165,10 @@ function renderEscena() {
 $("#sc-tabs").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (b) { S.scTab = b.dataset.sc; renderEscena(); } });
 function renderPost(id) {
   const A = $("#post");
-  const it = S.items.find(i => i.id === id) || (S.admin ? S.allItems.find(i => i.id === id) : null);
-  if (!it) { A.innerHTML = S.loaded ? `<h1>No encontramos esta publicación</h1><p style="margin-top:14px"><a class="link" href="#escena">Ver La escena</a></p>` : `<p class="muted">Cargando…</p>`; return; }
+  const match = i => i.id === id || itemSlug(i) === id || (id.length >= 6 && id.endsWith(String(i.id).slice(0, 6)));
+  const it = S.items.find(match) || (S.admin ? S.allItems.find(match) : null);
+  if (it) document.title = `${postTitle(it)} | Cypher de Barrio`;
+  if (!it) { A.innerHTML = S.loaded ? `<h1>No encontramos esta publicación</h1><p style="margin-top:14px"><a class="link" href="escena/">Ver La escena</a></p>` : `<p class="muted">Cargando…</p>`; return; }
   const meta = [];
   if (it.type === "agenda") {
     if (it.date) meta.push(`<span><b>Fecha:</b> ${esc(fdate(it.date))}${it.time ? ", " + esc(it.time) : ""}</span>`);
@@ -166,7 +189,35 @@ function renderPost(id) {
     : `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="Imagen ${i + 1} de ${esc(postTitle(it))}" loading="lazy"></a>`).join("")}</div>` : "";
   A.innerHTML = `<span class="type">${esc(TYPE1[it.type] || "")}${it.status !== "published" ? " (borrador)" : ""}</span><h1 style="font-size:clamp(36px,5vw,56px);margin-top:6px">${esc(postTitle(it))}</h1><div class="meta">${meta.join("")}</div>${hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""}<div class="body">${body}</div>${link ? `<p><a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">${it.type === "agenda" ? "Más información" : it.type === "lanzamiento" ? "Escuchar" : "Ver publicación"}</a></p>` : ""}${photos}`;
 }
-function renderPublic() { renderHome(); renderCyphers(); renderEscena(); if (location.hash.startsWith("#post-")) renderPost(location.hash.slice(6)); }
+function renderPublic() { renderHome(); renderCyphers(); renderEscena(); renderArtists(); if (VIEW === "post") renderPost(VIEW_ID); if (VIEW === "artista") renderArtist(VIEW_ID); }
+
+/* ================= artistas ================= */
+function artistsIndex() {
+  const map = new Map();
+  for (const it of cyphers()) {
+    if (!it.artist) continue;
+    const k = artistSlug(it.artist);
+    if (!map.has(k)) map.set(k, {slug:k, name:it.artist, city:it.city || "", cyphers:[], latest:it});
+    const a = map.get(k); a.cyphers.push(it); if (!a.city && it.city) a.city = it.city;
+  }
+  return [...map.values()];
+}
+function renderArtists() {
+  const list = artistsIndex();
+  $("#artist-list").innerHTML = list.map(a => `<a class="card" href="artistas/${esc(a.slug)}/">${thumb(a.latest, a.name)}<h3>${esc(a.name)}</h3><div class="meta">${a.city ? `<span>${esc(a.city)}</span>` : ""}<span>${a.cyphers.length} ${a.cyphers.length === 1 ? "cypher" : "cyphers"}</span></div></a>`).join("");
+  loadingMsg($("#artist-msg"), list, "Todavía no hay artistas.");
+}
+function renderArtist(slug) {
+  const A = $("#artist"), a = artistsIndex().find(x => x.slug === slug);
+  if (!a) { A.innerHTML = S.loaded ? `<h1>No encontramos este artista</h1><p style="margin-top:14px"><a class="link" href="artistas/">Ver todos los artistas</a></p>` : `<p class="muted">Cargando…</p>`; return; }
+  document.title = `${a.name}: cyphers y lanzamientos | Cypher de Barrio`;
+  const rel = posts().filter(p => (p.artist || "").toLowerCase().includes(a.name.toLowerCase()) || (p.title || "").toLowerCase().includes(a.name.toLowerCase()));
+  const src = img(a.latest.image);
+  A.innerHTML = `<div class="artist-head"><div class="av">${src ? `<img src="${esc(src)}" alt="">` : esc(a.name.slice(0, 1))}</div><div><span class="type">Artista</span><h1>${esc(a.name)}</h1>${a.city ? `<p class="muted" style="margin:6px 0 0">${esc(a.city)}</p>` : ""}</div></div>
+  <h2 style="font-size:32px;margin-bottom:18px">Cyphers</h2><div class="grid">${a.cyphers.map(cypherCard).join("")}</div>
+  ${rel.length ? `<h2 style="font-size:32px;margin:40px 0 18px">En La escena</h2><div class="posts">${rel.map(postCard).join("")}</div>` : ""}
+  <p class="muted" style="margin-top:36px">¿Eres ${esc(a.name)}? <a class="link" href="comparte/">Escríbenos</a> para completar tu perfil con tus redes y lanzamientos.</p>`;
+}
 async function loadPublic() {
   if (!api) { S.loadErr = true; renderPublic(); return; }
   try { S.items = await api.listPublished() || []; S.loaded = true; S.loadErr = false; }
@@ -248,9 +299,10 @@ $("#l-send").addEventListener("click", async () => {
 });
 $$("[data-logout]").forEach(b => b.addEventListener("click", async () => { await api.signOut(); await applySession(null); }));
 if (api && api.onAuth) api.onAuth((ev, s) => {
-  if (ev === "SIGNED_IN" && cameFromLink) { history.replaceState(null, "", location.pathname + "#panel"); panelChecked = true; applySession(s); route(); }
+  if (ev === "SIGNED_IN" && cameFromLink) { location.replace(BASE + "panel/"); }
 });
-if (linkError) { history.replaceState(null, "", location.pathname + "#panel"); setTimeout(() => { $("#login").hidden = false; const e = $("#l-err"); e.textContent = "El enlace venció o ya se usó. Pide uno nuevo."; e.hidden = false; }, 300); }
+if (linkError && !location.pathname.includes("/panel")) location.replace(BASE + "panel/?vencido=1");
+if (new URLSearchParams(location.search).get("vencido")) { setTimeout(() => { $("#login").hidden = false; const e = $("#l-err"); e.textContent = "El enlace venció o ya se usó. Pide uno nuevo."; e.hidden = false; }, 300); }
 
 /* ================= panel: envíos ================= */
 const pErr = t => { const p = $("#p-err"); p.textContent = t; p.hidden = false; clearTimeout(pErr.t); pErr.t = setTimeout(() => p.hidden = true, 6000); };
@@ -314,7 +366,7 @@ function renderPubs() {
     const st = i.status === "published" ? "publicado" : "borrador", src = img(i.image || (i.photos || [])[0]);
     const name = i.type === "cypher" ? i.artist || i.title : postTitle(i);
     return `<div class="row"><div style="display:flex;gap:14px;align-items:flex-start">${src ? `<img src="${esc(src)}" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none">` : ""}<div><span class="st ${st}">${st === "publicado" ? "Publicado" : "Borrador"}</span> <span class="type">${esc(TYPE1[i.type] || "")}</span>${i.featured ? ' <span class="st">Destacado</span>' : ""}<h3 style="margin-top:6px">${esc(name || "Sin título")}</h3><div class="muted" style="font-size:14px">${esc([i.city, fdate(i.date)].filter(Boolean).join(", "))}</div></div></div>
-    <div class="side"><button class="btn small" type="button" data-ed="${esc(i.id)}">Editar</button>${i.type !== "cypher" ? `<a class="btn small" href="#post-${esc(i.id)}">Ver</a>` : ""}<button class="btn small" type="button" data-del="${esc(i.id)}">Borrar</button></div></div>`;
+    <div class="side"><button class="btn small" type="button" data-ed="${esc(i.id)}">Editar</button>${i.type !== "cypher" ? `<a class="btn small" href="escena/${esc(itemSlug(i))}/">Ver</a>` : ""}<button class="btn small" type="button" data-del="${esc(i.id)}">Borrar</button></div></div>`;
   }).join("") : `<div class="empty"><p>No hay publicaciones aquí.</p></div>`;
 }
 $("#pub-filter").addEventListener("click", e => { const b = e.target.closest("[data-pf]"); if (b) { S.pubFilter = b.dataset.pf; renderPubs(); } });
@@ -460,7 +512,7 @@ const BGS = ["raysben","sceja","jean","rto","mykest","jhose"].map(n => `assets/t
 const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FS = {
   state:"idle", dur:60, every:10, words:[], idx:-1, acc:0, t0:0, clockOn:false, raf:0, beats:[], loaded:false,
-  ctx:null, gain:null, an:null, freq:null, vol:.8, muted:false, userPicked:false,
+  ctx:null, gain:null, an:null, freq:null, vol:.8, muted:false, userPicked:false, mode:"libre",
   audio: $("#fs-audio"), cv: $("#fs-viz"),
   async loadBeats() {
     if (!api) { this.renderBeats(); return; }
@@ -472,10 +524,25 @@ const FS = {
   renderBeats() {
     const sel = $("#fs-beat"), cur = sel.value;
     sel.innerHTML = `<option value="">Sin beat, solo palabras</option>` + this.beats.map(b => `<option value="${esc(b.id)}">${esc(b.name)}, prod. ${esc(b.producer)}${b.bpm ? ` (${esc(b.bpm)} BPM)` : ""}</option>`).join("");
-    if (this.beats.some(b => b.id === cur)) sel.value = cur;
+    if (this.mode === "reto" && this.beats.length) sel.value = this.retoBeat().id;
+    else if (this.beats.some(b => b.id === cur)) sel.value = cur;
     else if (this.beats.length && !this.userPicked) sel.value = this.beats[Math.floor(Math.random() * this.beats.length)].id;
     $("#fs-beatnote").hidden = !!this.beats.length;
-    this.setBeat();
+    this.setBeat(); this.retoNote();
+  },
+  day() { return new Date().toLocaleDateString("en-CA", {timeZone:"America/Bogota"}); },
+  rng(seedStr) { let h = 1779033703 ^ seedStr.length; for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; },
+  retoBeat() { const list = [...this.beats].sort((a, b) => String(a.file_path).localeCompare(String(b.file_path))); const r = this.rng("beat-" + this.day()); return list[Math.floor(r() * list.length)]; },
+  retoNote() {
+    const n = $("#fs-reto"); n.hidden = this.mode !== "reto"; if (n.hidden) return;
+    const [y, m, d] = this.day().split("-"), b = this.beats.length ? this.retoBeat() : null;
+    n.textContent = `Reto del ${+d} de ${MESES_L[+m - 1]}: 60 segundos, una palabra cada 10 segundos${b ? ` y el beat «${b.name}»` : ""}. Hoy todos rapean las mismas palabras. Mañana cambian.`;
+  },
+  setMode(m) {
+    if (this.state === "running" || this.state === "paused") return;
+    this.mode = m; $$("#fs-mode button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === m));
+    if (m === "reto") { this.dur = 60; this.every = 10; $$("#fs-dur button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "60")); $$("#fs-int button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "10")); }
+    this.renderBeats(); this.reset();
   },
   beat() { return this.beats.find(b => b.id === $("#fs-beat").value) || null; },
   setBeat() {
@@ -499,7 +566,8 @@ const FS = {
   applyVol() { const v = this.muted ? 0 : this.vol; if (this.gain) this.gain.gain.value = v; else this.audio.volume = v; },
   shuffle() {
     const bank = [...new Set((window.CDB_WORDS || []).map(w => String(w).trim()).filter(Boolean))];
-    for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
+    const r = this.mode === "reto" ? this.rng("palabras-" + this.day()) : Math.random;
+    for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
     this.words = bank.slice(0, Math.ceil(this.dur / this.every) + 1);
   },
   elapsed() { return this.acc + (this.clockOn ? (performance.now() - this.t0) / 1000 : 0); },
@@ -507,7 +575,7 @@ const FS = {
     $("#fs-err").hidden = true;
     if (this.state === "idle" || this.state === "done") {
       this.shuffle(); this.acc = 0; this.idx = -1; try { this.audio.currentTime = 0; } catch (_) {}
-      $("#stage").classList.remove("done","hot");
+      $("#stage").classList.remove("done","hot"); $("#fs-share-row").hidden = true;
       $("#fs-bg").src = BGS[Math.floor(Math.random() * BGS.length)];
     }
     const b = this.beat();
@@ -527,7 +595,7 @@ const FS = {
   reset() {
     this.stopTimers(); this.audio.pause(); try { this.audio.currentTime = 0; } catch (_) {}
     this.state = "idle"; this.acc = 0; this.clockOn = false; this.idx = -1;
-    $("#stage").classList.remove("done","hot");
+    $("#stage").classList.remove("done","hot"); $("#fs-share-row").hidden = true;
     const w = $("#fs-word"); w.textContent = "Pulsa Empezar"; w.classList.add("idle"); $("#fs-wn").textContent = "Tu palabra";
     this.ui(); this.paint(); this.draw(0);
   },
@@ -536,6 +604,7 @@ const FS = {
     const w = $("#fs-word"); w.textContent = "¡Tiempo!"; w.classList.remove("idle"); this.swap(w);
     $("#fs-wn").textContent = `Rimaste ${this.idx + 1} ${this.idx ? "palabras" : "palabra"}`;
     $("#stage").classList.remove("hot"); $("#stage").classList.add("done");
+    $("#fs-share-row").hidden = false; $("#fs-dl").hidden = true;
     this.ui(); this.paint(); this.draw(0);
   },
   swap(w) { if (reduce) return; w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap"); },
@@ -594,10 +663,40 @@ const FS = {
     go.classList.toggle("running", st === "running");
     $("#fs-state").textContent = {idle:"Listo", running:"Rapeando", paused:"En pausa", done:"Ronda terminada"}[st];
     const lock = st === "running" || st === "paused";
-    $$("#fs-dur button,#fs-int button").forEach(b => b.disabled = lock);
-    $("#fs-beat").disabled = lock;
+    $$("#fs-dur button,#fs-int button").forEach(b => b.disabled = lock || this.mode === "reto");
+    $("#fs-beat").disabled = lock || (this.mode === "reto" && this.beats.length > 0);
+    $$("#fs-mode button").forEach(b => b.disabled = lock);
   },
 };
+async function shareRound() {
+  const used = FS.words.slice(0, Math.max(1, FS.idx + 1)), b = FS.beat(), reto = FS.mode === "reto";
+  const [y, m, d] = FS.day().split("-");
+  try { await document.fonts.load('400 120px Anton'); } catch (_) {}
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#0d1a66"); grad.addColorStop(.55, "#000"); grad.addColorStop(1, "#000"); g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(36,87,255,.35)"; for (let i = 0; i < 40; i++) { const h = 60 + Math.abs(Math.sin(i * .7)) * 260; g.fillRect(i * 27 + 2, H - h, 17, h); }
+  const logo = new Image(); logo.src = "assets/logo.png"; try { await logo.decode(); g.drawImage(logo, 80, 90, 230, 230 * logo.naturalHeight / logo.naturalWidth); } catch (_) {}
+  g.fillStyle = "#fff"; g.textBaseline = "alphabetic";
+  g.font = "400 116px Anton, Impact, sans-serif"; g.fillText(reto ? "Reto del día" : "Ronda de freestyle", 80, 470);
+  g.font = "700 40px Archivo, sans-serif"; g.fillStyle = "#cfd7ff"; g.fillText(`${+d} de ${MESES_L[+m - 1]} de ${y}  ·  ${FS.dur} segundos`, 80, 540);
+  g.fillStyle = "#2457ff"; g.beginPath(); g.roundRect(80, 610, W - 160, 8, 4); g.fill();
+  g.fillStyle = "#fff"; g.font = "700 38px Archivo, sans-serif"; g.fillText(`Mis ${used.length} ${used.length === 1 ? "palabra" : "palabras"}`, 80, 700);
+  const fs = used.length > 8 ? 74 : 96; g.font = `400 ${fs}px Anton, Impact, sans-serif`;
+  let yy = 700 + fs + 20; const col2 = used.length > 6;
+  used.forEach((w, i) => { const x = col2 && i >= Math.ceil(used.length / 2) ? 560 : 80; const row = col2 ? i % Math.ceil(used.length / 2) : i; g.fillText(w, x, 700 + fs + 20 + row * (fs + 26), col2 ? 440 : W - 160); });
+  g.font = "700 38px Archivo, sans-serif"; g.fillStyle = "#cfd7ff";
+  g.fillText(b ? `Beat: ${b.name}, prod. ${b.producer}` : "Sin beat", 80, H - 420, W - 160);
+  g.fillStyle = "#fff"; g.font = "400 64px Anton, Impact, sans-serif"; g.fillText(reto ? "¿Te le mides al reto?" : "Practica conmigo", 80, H - 300);
+  g.font = "700 40px Archivo, sans-serif"; g.fillText((location.host + BASE + "freestyle").replace(/\/+$/, ""), 80, H - 230);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], "cypher-de-barrio-ronda.png", {type:"image/png"});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:"Cypher de Barrio", text:reto ? "Hice el reto del día de freestyle en Cypher de Barrio" : "Mi ronda de freestyle en Cypher de Barrio"}); return; }
+  } catch (x) { if (x && x.name === "AbortError") return; }
+  const a = $("#fs-dl"); if (a.href.startsWith("blob:")) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(blob); a.hidden = false; a.click();
+}
+$("#fs-share").addEventListener("click", shareRound);
+$("#fs-mode").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b && !b.disabled) FS.setMode(b.dataset.v); });
 (function ticks() {
   let t = "";
   for (let k = 0; k < 60; k++) { const a = k / 60 * Math.PI * 2, big = k % 5 === 0, r1 = big ? 106 : 109, r2 = 116; t += `<line class="${big ? "big" : ""}" x1="${(120 + r1 * Math.cos(a)).toFixed(1)}" y1="${(120 + r1 * Math.sin(a)).toFixed(1)}" x2="${(120 + r2 * Math.cos(a)).toFixed(1)}" y2="${(120 + r2 * Math.sin(a)).toFixed(1)}"/>`; }
@@ -626,6 +725,5 @@ document.addEventListener("keydown", e => {
 
 /* ================= arranque ================= */
 FS.paint(); FS.ui(); syncType();
-route();
-loadPublic();
+if (resolveView()) { route(); loadPublic(); }
 })();

@@ -2,30 +2,35 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<base href="/cypherdebarrio/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cypher de Barrio</title>
 <meta name="description" content="Cyphers, noticias y fotos de la escena del rap. Envía tu cypher gratis y practica freestyle.">
+<link rel="canonical" href="https://cypherdebarrio-svg.github.io/cypherdebarrio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cypher de Barrio">
 <meta property="og:title" content="Cypher de Barrio">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Cyphers, noticias y fotos de la escena del rap.">
 <meta property="og:image" content="assets/thumbs/raysben.jpg">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611301853">
+<link rel="stylesheet" href="styles.css?v=202611301907">
 </head>
-<body>
+<body data-page="inicio" data-id="">
 
 <header class="top">
  <div class="wrap">
-  <a class="brand" href="#inicio" aria-label="Cypher de Barrio, inicio"><img src="assets/logo.png" alt="Cypher de Barrio"></a>
+  <a class="brand" href="./" aria-label="Cypher de Barrio, inicio"><img src="assets/logo.png" alt="Cypher de Barrio"></a>
   <nav aria-label="Principal">
    <ul class="menu">
-    <li><a href="#inicio" data-nav="inicio">Inicio</a></li>
-    <li><a href="#cyphers" data-nav="cyphers">Cyphers</a></li>
-    <li><a href="#escena" data-nav="escena">La escena</a></li>
-    <li><a href="#freestyle" data-nav="freestyle"><span class="fs-long">Practica freestyle</span><span class="fs-short">Freestyle</span></a></li>
-    <li class="cta"><a href="#enviar" data-nav="enviar">Envía tu cypher</a></li>
+    <li><a href="./" data-nav="inicio">Inicio</a></li>
+    <li><a href="cyphers/" data-nav="cyphers">Cyphers</a></li>
+    <li><a href="escena/" data-nav="escena">La escena</a></li>
+    <li><a href="freestyle/" data-nav="freestyle"><span class="fs-long">Practica freestyle</span><span class="fs-short">Freestyle</span></a></li>
+    <li class="cta"><a href="enviar/" data-nav="enviar">Envía tu cypher</a></li>
    </ul>
   </nav>
  </div>
@@ -42,15 +47,15 @@
    </div>
    <div class="f" id="featured"><div class="feat"><div class="ph"></div></div></div>
    <div class="a actions">
-    <a class="btn primary" href="#enviar">Envía tu cypher</a>
-    <a class="btn" href="#cyphers">Ver cyphers</a>
+    <a class="btn primary" href="enviar/">Envía tu cypher</a>
+    <a class="btn" href="cyphers/">Ver cyphers</a>
    </div>
   </div>
  </div>
 
  <div class="band" id="home-cyphers-band">
   <div class="wrap">
-   <div class="sec-head"><h2>Últimos cyphers</h2><a class="link" href="#cyphers">Todos los cyphers</a></div>
+   <div class="sec-head"><h2>Últimos cyphers</h2><a class="link" href="cyphers/">Todos los cyphers</a></div>
    <div class="grid" id="home-cyphers"></div>
    <p class="muted" id="home-cyphers-msg" hidden></p>
   </div>
@@ -58,7 +63,7 @@
 
  <div class="band soft" id="home-posts-band" hidden>
   <div class="wrap">
-   <div class="sec-head"><h2>Publicaciones recientes</h2><a class="link" href="#escena">Ir a La escena</a></div>
+   <div class="sec-head"><h2>Publicaciones recientes</h2><a class="link" href="escena/">Ir a La escena</a></div>
    <div class="posts" id="home-posts"></div>
   </div>
  </div>
@@ -89,8 +94,8 @@
     <p>El envío es gratis y no necesitas cuenta. Lo revisamos y, si queda seleccionado, lo publicamos con tu crédito.</p>
    </div>
    <div class="actions">
-    <a class="btn primary" href="#enviar">Envía tu cypher</a>
-    <a class="btn" href="#freestyle">Practica freestyle</a>
+    <a class="btn primary" href="enviar/">Envía tu cypher</a>
+    <a class="btn" href="freestyle/">Practica freestyle</a>
    </div>
   </div>
  </div>
@@ -101,11 +106,30 @@
  <div class="wrap page-head">
   <h1>Cyphers</h1>
   <p>Sesiones grabadas con artistas de la escena. Toca uno para verlo completo.</p>
-  <div class="tools"><input class="search" id="cy-q" type="search" placeholder="Busca por artista o ciudad" aria-label="Buscar cyphers"></div>
+  <div class="tools"><a class="btn small" href="artistas/">Ver artistas</a><input class="search" id="cy-q" type="search" placeholder="Busca por artista o ciudad" aria-label="Buscar cyphers"></div>
  </div>
  <div class="wrap" style="padding-bottom:64px">
   <div class="grid" id="all-cyphers"></div>
   <p class="muted" id="cy-msg" hidden></p>
+ </div>
+</section>
+
+<!-- ARTISTAS -->
+<section data-view="artistas" hidden>
+ <div class="wrap page-head">
+  <h1>Artistas</h1>
+  <p>Quienes han pasado por los cyphers de Cypher de Barrio.</p>
+ </div>
+ <div class="wrap" style="padding-bottom:64px">
+  <div class="grid" id="artist-list"></div>
+  <p class="muted" id="artist-msg" hidden></p>
+ </div>
+</section>
+
+<section data-view="artista" hidden>
+ <div class="wrap" style="padding-block:28px 64px">
+  <a class="link back" href="artistas/">← Todos los artistas</a>
+  <div id="artist"></div>
  </div>
 </section>
 
@@ -122,14 +146,14 @@
    <p><b>Todavía no hay publicaciones aquí.</b></p>
    <p>Mientras tanto, mira los últimos videos en <a class="link" href="https://www.youtube.com/@cypherdebarrio">YouTube</a> o en <a class="link" href="https://www.instagram.com/cypherdebarrio/">Instagram</a>.</p>
   </div>
-  <p style="margin-top:36px" class="muted">¿Pasó algo en tu ciudad? <a class="link" href="#comparte">Comparte una noticia o un evento</a></p>
+  <p style="margin-top:36px" class="muted">¿Pasó algo en tu ciudad? <a class="link" href="comparte/">Comparte una noticia o un evento</a></p>
  </div>
 </section>
 
 <!-- DETALLE -->
 <section data-view="post" hidden>
  <div class="wrap" style="padding-block:28px 64px">
-  <a class="link back" href="#escena">← Volver a La escena</a>
+  <a class="link back" href="escena/">← Volver a La escena</a>
   <article class="article" id="post"></article>
  </div>
 </section>
@@ -160,6 +184,10 @@
     </div>
    </div>
    <p class="fs-msg" id="fs-err" role="alert" hidden></p>
+   <div class="share-row" id="fs-share-row" hidden>
+    <button class="btn share-btn" type="button" id="fs-share"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir mi ronda</button>
+    <a class="link" id="fs-dl" hidden download="cypher-de-barrio-ronda.png">Descargar imagen</a>
+   </div>
    <div class="ctrls">
     <button class="cbtn" type="button" id="fs-reset" aria-label="Reiniciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reiniciar</span></button>
     <button class="gobtn" type="button" id="fs-go"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><span id="fs-go-l">Empezar</span></button>
@@ -169,6 +197,11 @@
  </div>
 
  <div class="wrap setup">
+  <div class="field"><span>Modo</span>
+   <div class="seg" role="group" aria-label="Modo" id="fs-mode">
+    <button type="button" data-v="libre" aria-pressed="true">Libre</button><button type="button" data-v="reto" aria-pressed="false">Reto del día</button>
+   </div>
+  </div>
   <div class="field"><span>Duración de la ronda</span>
    <div class="seg" role="group" aria-label="Duración" id="fs-dur">
     <button type="button" data-v="30" aria-pressed="false">30 s</button><button type="button" data-v="60" aria-pressed="true">60 s</button><button type="button" data-v="120" aria-pressed="false">120 s</button>
@@ -183,6 +216,7 @@
   <div class="field"><span id="fs-vol-l">Volumen</span>
    <div class="vol"><input type="range" id="fs-vol" min="0" max="100" value="80" aria-labelledby="fs-vol-l"><output id="fs-vol-o" for="fs-vol">80%</output></div>
   </div>
+  <p class="note reto-note" id="fs-reto" hidden></p>
   <p class="note" id="fs-beatnote">Todavía no hay instrumentales cargados. Puedes practicar con palabras y cronómetro.</p>
   <p class="note">Las palabras no se repiten dentro de la misma ronda. Atajo en computador: barra espaciadora para empezar o pausar.</p>
  </div>
@@ -223,7 +257,7 @@
    <label class="full">Algo más que debamos saber <span class="hint">Opcional.</span><textarea id="s-notes" maxlength="3000"></textarea></label>
    <label class="full agree"><input type="checkbox" id="s-perm" required><span>Tengo permiso para compartir este material: la letra, el beat y la imagen de quienes salen en el video. <span class="req">*</span></span></label>
    <label class="full agree"><input type="checkbox" id="s-auth" required><span>Autorizo a Cypher de Barrio a publicarlo con su logo y con mi crédito en Instagram, Facebook o YouTube si lo seleccionan. <span class="req">*</span></span></label>
-   <label class="full agree"><input type="checkbox" id="s-priv" required><span>Acepto la <a class="link" href="#privacidad" target="_blank">política de tratamiento de datos</a>: usan mi nombre, correo y redes solo para revisar mi envío y darme crédito. <span class="req">*</span></span></label>
+   <label class="full agree"><input type="checkbox" id="s-priv" required><span>Acepto la <a class="link" href="privacidad/" target="_blank">política de tratamiento de datos</a>: usan mi nombre, correo y redes solo para revisar mi envío y darme crédito. <span class="req">*</span></span></label>
    <p class="msg err" id="s-err" role="alert" hidden></p>
    <button class="btn primary full" type="submit" id="s-btn">Enviar mi cypher</button>
    <p class="msg ok" id="s-ok" role="status" hidden></p>
@@ -251,7 +285,7 @@
    <label>Fecha<input id="t-date" type="date"></label>
    <label class="full"><span>Qué pasó <span class="req">*</span></span><textarea id="t-text" maxlength="5000" required></textarea></label>
    <label class="full">Enlace <span class="hint">Fuente, flyer, álbum de fotos o la publicación original.</span><input id="t-link" type="url" inputmode="url" placeholder="https://" maxlength="1000"></label>
-   <label class="full agree"><input type="checkbox" id="t-priv" required><span>Acepto la <a class="link" href="#privacidad" target="_blank">política de tratamiento de datos</a>. <span class="req">*</span></span></label>
+   <label class="full agree"><input type="checkbox" id="t-priv" required><span>Acepto la <a class="link" href="privacidad/" target="_blank">política de tratamiento de datos</a>. <span class="req">*</span></span></label>
    <p class="msg err" id="t-err" role="alert" hidden></p>
    <button class="btn primary full" type="submit" id="t-btn">Enviar</button>
    <p class="msg ok" id="t-ok" role="status" hidden></p>
@@ -366,22 +400,22 @@
 <footer>
  <div class="wrap">
   <img src="assets/logo.png" alt="Cypher de Barrio">
-  <p>Cyphers, noticias y fotos de la escena del rap. Los videos se publican con crédito a cada artista.<br><a class="link" style="color:#8fa8ff" href="#comparte">Comparte una noticia o un evento</a></p>
+  <p>Cyphers, noticias y fotos de la escena del rap. Los videos se publican con crédito a cada artista.<br><a class="link" style="color:#8fa8ff" href="comparte/">Comparte una noticia o un evento</a></p>
   <ul>
    <li><a href="https://www.youtube.com/@cypherdebarrio">YouTube</a></li>
    <li><a href="https://www.instagram.com/cypherdebarrio/">Instagram</a></li>
    <li><a href="https://www.facebook.com/Cypherdebarrio/">Facebook</a></li>
-   <li><a href="#privacidad">Datos personales</a></li>
-   <li><a href="#panel">Equipo</a></li>
+   <li><a href="privacidad/">Datos personales</a></li>
+   <li><a href="panel/">Equipo</a></li>
   </ul>
  </div>
 </footer>
 
-<div class="sticky-cta" id="sticky"><a class="btn primary" href="#enviar">Envía tu cypher</a></div>
+<div class="sticky-cta" id="sticky"><a class="btn primary" href="enviar/">Envía tu cypher</a></div>
 
-<script src="config.js?v=202611301853"></script>
-<script src="words.js?v=202611301853"></script>
+<script src="config.js?v=202611301907"></script>
+<script src="words.js?v=202611301907"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=202611301853"></script>
+<script src="app.js?v=202611301907"></script>
 </body>
 </html>
