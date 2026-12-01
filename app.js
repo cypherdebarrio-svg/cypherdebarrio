@@ -47,7 +47,7 @@ const api = window.CDB_MOCK_API || (() => {
     },
     session: async () => (await sb.auth.getSession()).data.session,
     onAuth: cb => sb.auth.onAuthStateChange((ev, s) => cb(ev, s)),
-    sendCode: async email => ok(await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}})),
+    sendCode: async email => ok(await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + new URL(document.baseURI).pathname}})),
     verifyCode: async (email, token) => ok(await sb.auth.verifyOtp({email, token, type:"email"})),
     signOut: async () => { await sb.auth.signOut(); },
     isAdmin: async () => ok(await sb.rpc("is_admin")) === true,
